@@ -1,62 +1,26 @@
 # Dependencies
 node_modules/
-# package-lock.json
-yarn.lock
-pnpm-lock.yaml
 
-# Build output
+# Build and test output
 dist/
-build/
+coverage/
 *.tsbuildinfo
 
-# Environment
+# Environment (secrets)
 .env
 .env.local
 .env.*.local
 .env.sentry-build-plugin
 
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-.Python
-venv/
-ENV/
-env/
-.venv
+# Local runtime data
+.buglens/
+eval/.work/
 
-# IDE
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
+# Editors / OS
+.vscode/
 .idea/
 *.swp
-*.swo
-*~
 .DS_Store
 
 # Logs
-logs/
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pino-*.log
-
-# Testing
-coverage/
-.nyc_output/
-
-# Terraform
-terraform/.terraform/
-*.tfstate
-*.tfstate.*
-.terraform.lock.hcl
-
-# Misc
-.cache/
-tmp/
-temp/
-eval/.work/
