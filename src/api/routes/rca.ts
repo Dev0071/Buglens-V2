@@ -1,336 +1,87 @@
-import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
+import type { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
-import { logger } from "../../utils/logger.js";
-import { query, transaction } from "../../db/client.js";
+import { query } from "../../db/client.js";
+import { requireToken } from "../auth.js";
+import { enqueueRca } from "../../rca/queue.js";
 
-// ============================================
-// Request/Response Schemas
-// ============================================
+const idParams = z.object({ id: z.string().uuid() });
 
-const feedbackBodySchema = z.object({
-  actual_root_cause: z.string().min(10).max(2000),
-  feedback_notes: z.string().max(2000).optional(),
-});
+export const rcaRoutes: FastifyPluginAsync = async (server) => {
+  server.addHook("preHandler", requireToken);
 
-type FeedbackBody = z.infer<typeof feedbackBodySchema>;
+  /** GET /api/rcas — most recent investigations. */
+  server.get("/rcas", async (request) => {
+    const { limit } = z
+      .object({ limit: z.coerce.number().int().min(1).max(200).default(50) })
+      .parse(request.query);
+    const result = await query(
+      `SELECT r.id, r.status, r.confidence, r.created_at, r.completed_at,
+              r.suspect_commit, r.error, r.reused_from IS NOT NULL AS reused,
+              e.title, e.environment, e.release, e.occurred_at,
+              (SELECT verdict FROM feedback f WHERE f.rca_id = r.id
+                ORDER BY created_at DESC LIMIT 1) AS verdict
+         FROM rcas r JOIN events e ON e.id = r.event_id
+        ORDER BY r.created_at DESC
+        LIMIT $1`,
+      [limit]
+    );
+    return { rcas: result.rows };
+  });
 
-// JSON Schema for Fastify (not Zod)
-const rcaResponseJSONSchema = {
-  type: "object",
-  properties: {
-    id: { type: "string" },
-    job_id: { type: "string" },
-    root_cause: { type: "string" },
-    suggested_fix: { type: "string" },
-    confidence: { type: "number" },
-    causal_chain: { type: "array", items: { type: "string" } },
-    evidence_refs: { type: "array", items: { type: "string" } },
-    llm_model: { type: "string" },
-    evidence_graph: { type: ["object", "null"] },
-    actual_root_cause: { type: ["string", "null"] },
-    feedback_timestamp: { type: ["string", "null"] },
-    error_category: { type: ["string", "null"] },
-    created_at: { type: "string" },
-  },
+  /** GET /api/rcas/:id — full investigation. */
+  server.get("/rcas/:id", async (request, reply) => {
+    const parsed = idParams.safeParse(request.params);
+    if (!parsed.success) return reply.status(400).send({ error: "Invalid id" });
+
+    const result = await query(
+      `SELECT r.*, e.title, e.level, e.environment, e.release, e.occurred_at,
+              e.sentry_event_id, e.project,
+              (SELECT verdict FROM feedback f WHERE f.rca_id = r.id
+                ORDER BY created_at DESC LIMIT 1) AS verdict
+         FROM rcas r JOIN events e ON e.id = r.event_id
+        WHERE r.id = $1`,
+      [parsed.data.id]
+    );
+    if (!result.rows[0]) return reply.status(404).send({ error: "Not found" });
+    return result.rows[0];
+  });
+
+  /** POST /api/rcas/:id/feedback — 👍/👎 with an optional note. */
+  server.post("/rcas/:id/feedback", async (request, reply) => {
+    const parsed = idParams.safeParse(request.params);
+    const body = z
+      .object({ verdict: z.enum(["up", "down"]), note: z.string().max(2000).optional() })
+      .safeParse(request.body);
+    if (!parsed.success || !body.success) {
+      return reply.status(400).send({ error: "Expected {verdict: 'up'|'down', note?}" });
+    }
+    const exists = await query(`SELECT 1 FROM rcas WHERE id = $1`, [parsed.data.id]);
+    if (!exists.rows[0]) return reply.status(404).send({ error: "Not found" });
+
+    await query(`INSERT INTO feedback (rca_id, verdict, note) VALUES ($1, $2, $3)`, [
+      parsed.data.id,
+      body.data.verdict,
+      body.data.note ?? null,
+    ]);
+    return reply.status(201).send({ ok: true });
+  });
+
+  /** POST /api/rcas/:id/rerun — investigate again (e.g. after a failure). */
+  server.post("/rcas/:id/rerun", async (request, reply) => {
+    const parsed = idParams.safeParse(request.params);
+    if (!parsed.success) return reply.status(400).send({ error: "Invalid id" });
+
+    const result = await query(
+      `UPDATE rcas SET status = 'queued', error = NULL, cache_key = NULL,
+              reused_from = NULL, completed_at = NULL
+        WHERE id = $1 AND status IN ('done', 'failed')
+        RETURNING id`,
+      [parsed.data.id]
+    );
+    if (!result.rows[0]) {
+      return reply.status(409).send({ error: "RCA not found or still running" });
+    }
+    await enqueueRca(parsed.data.id);
+    return reply.status(202).send({ status: "queued" });
+  });
 };
-
-const feedbackResponseJSONSchema = {
-  type: "object",
-  properties: {
-    success: { type: "boolean" },
-    message: { type: "string" },
-    correction_id: { type: "string" },
-  },
-};
-
-// ============================================
-// Route Handlers
-// ============================================
-
-interface RCAParams {
-  id: string;
-}
-
-interface RCARow {
-  id: string;
-  org_id: string;
-  job_id: string;
-  root_cause: string;
-  suggested_fix: string;
-  confidence: number;
-  causal_chain: string[];
-  evidence_refs: string[];
-  llm_model: string;
-  evidence_graph: unknown;
-  actual_root_cause: string | null;
-  feedback_timestamp: Date | null;
-  error_category: string | null;
-  created_at: Date;
-}
-
-/**
- * GET /v1/rca/:id
- *
- * Retrieve RCA result by ID
- */
-async function getRCAHandler(
-  request: FastifyRequest<{ Params: RCAParams }>,
-  reply: FastifyReply
-): Promise<void> {
-  const { id } = request.params;
-  const orgId = request.headers["x-org-id"] as string;
-
-  if (!orgId) {
-    reply.status(400).send({ error: "Missing x-org-id header" });
-    return;
-  }
-
-  try {
-    const result = await query<RCARow>(
-      `SELECT
-         id, org_id, job_id, root_cause, suggested_fix, confidence,
-         causal_chain, evidence_refs, llm_model, evidence_graph,
-         actual_root_cause, feedback_timestamp, error_category, created_at
-       FROM rca_results
-       WHERE id = $1 AND org_id = $2`,
-      [id, orgId]
-    );
-
-    if (result.rows.length === 0) {
-      reply.status(404).send({ error: "RCA result not found" });
-      return;
-    }
-
-    const row = result.rows[0];
-    const response = {
-      ...row,
-      created_at: row.created_at.toISOString(),
-      feedback_timestamp: row.feedback_timestamp?.toISOString() ?? null,
-    };
-
-    reply.send(response);
-  } catch (error) {
-    logger.error({ error, rcaId: id, orgId }, "Failed to retrieve RCA result");
-    reply.status(500).send({ error: "Internal server error" });
-  }
-}
-
-/**
- * POST /v1/rca/:id/feedback
- *
- * Submit feedback/correction for an RCA result
- * This allows users to provide the actual root cause when the AI was wrong
- */
-async function submitFeedbackHandler(
-  request: FastifyRequest<{ Params: RCAParams; Body: FeedbackBody }>,
-  reply: FastifyReply
-): Promise<void> {
-  const { id } = request.params;
-  const orgId = request.headers["x-org-id"] as string;
-
-  if (!orgId) {
-    reply.status(400).send({ error: "Missing x-org-id header" });
-    return;
-  }
-
-  // Validate body
-  const parseResult = feedbackBodySchema.safeParse(request.body);
-  if (!parseResult.success) {
-    reply.status(400).send({
-      error: "Validation failed",
-      details: parseResult.error.errors,
-    });
-    return;
-  }
-
-  const { actual_root_cause, feedback_notes } = parseResult.data;
-
-  try {
-    // Verify RCA exists and belongs to org
-    const rcaResult = await query<{ id: string; root_cause: string }>(
-      `SELECT id, root_cause FROM rca_results WHERE id = $1 AND org_id = $2`,
-      [id, orgId]
-    );
-
-    if (rcaResult.rows.length === 0) {
-      reply.status(404).send({ error: "RCA result not found" });
-      return;
-    }
-
-    const originalRCA = rcaResult.rows[0];
-    const correctionId = crypto.randomUUID();
-
-    await transaction(orgId, async (client) => {
-      // Update the RCA result with feedback
-      await client.query(
-        `UPDATE rca_results
-         SET actual_root_cause = $1,
-             feedback_timestamp = NOW()
-         WHERE id = $2 AND org_id = $3`,
-        [actual_root_cause, id, orgId]
-      );
-
-      // Store correction for learning/analytics
-      await client.query(
-        `INSERT INTO rca_corrections (
-          id, org_id, rca_result_id, original_root_cause,
-          corrected_root_cause, feedback_notes, created_at
-        ) VALUES ($1, $2, $3, $4, $5, $6, NOW())`,
-        [
-          correctionId,
-          orgId,
-          id,
-          originalRCA.root_cause,
-          actual_root_cause,
-          feedback_notes ?? null,
-        ]
-      );
-    });
-
-    logger.info(
-      { rcaId: id, correctionId, orgId },
-      "RCA feedback submitted successfully"
-    );
-
-    reply.send({
-      success: true,
-      message: "Feedback recorded successfully",
-      correction_id: correctionId,
-    });
-  } catch (error) {
-    logger.error({ error, rcaId: id, orgId }, "Failed to submit RCA feedback");
-    reply.status(500).send({ error: "Internal server error" });
-  }
-}
-
-/**
- * GET /v1/rca/:id/evidence-graph
- *
- * Retrieve just the evidence graph for visualization
- */
-async function getEvidenceGraphHandler(
-  request: FastifyRequest<{ Params: RCAParams }>,
-  reply: FastifyReply
-): Promise<void> {
-  const { id } = request.params;
-  const orgId = request.headers["x-org-id"] as string;
-
-  if (!orgId) {
-    reply.status(400).send({ error: "Missing x-org-id header" });
-    return;
-  }
-
-  try {
-    const result = await query<{ evidence_graph: unknown }>(
-      `SELECT evidence_graph
-       FROM rca_results
-       WHERE id = $1 AND org_id = $2`,
-      [id, orgId]
-    );
-
-    if (result.rows.length === 0) {
-      reply.status(404).send({ error: "RCA result not found" });
-      return;
-    }
-
-    const { evidence_graph } = result.rows[0];
-
-    if (!evidence_graph) {
-      reply
-        .status(404)
-        .send({ error: "Evidence graph not available for this RCA" });
-      return;
-    }
-
-    reply.send(evidence_graph);
-  } catch (error) {
-    logger.error(
-      { error, rcaId: id, orgId },
-      "Failed to retrieve evidence graph"
-    );
-    reply.status(500).send({ error: "Internal server error" });
-  }
-}
-
-// ============================================
-// Route Registration
-// ============================================
-
-export async function rcaRoutes(fastify: FastifyInstance): Promise<void> {
-  // Get RCA result by ID
-  fastify.get<{ Params: RCAParams }>(
-    "/v1/rca/:id",
-    {
-      schema: {
-        params: {
-          type: "object",
-          properties: {
-            id: { type: "string", format: "uuid" },
-          },
-          required: ["id"],
-        },
-        response: {
-          200: rcaResponseJSONSchema,
-          404: { type: "object", properties: { error: { type: "string" } } },
-        },
-      },
-    },
-    getRCAHandler
-  );
-
-  // Submit feedback for RCA
-  fastify.post<{ Params: RCAParams; Body: FeedbackBody }>(
-    "/v1/rca/:id/feedback",
-    {
-      schema: {
-        params: {
-          type: "object",
-          properties: {
-            id: { type: "string", format: "uuid" },
-          },
-          required: ["id"],
-        },
-        body: {
-          type: "object",
-          properties: {
-            actual_root_cause: {
-              type: "string",
-              minLength: 10,
-              maxLength: 2000,
-            },
-            feedback_notes: { type: "string", maxLength: 2000 },
-          },
-          required: ["actual_root_cause"],
-        },
-        response: {
-          200: feedbackResponseJSONSchema,
-          400: { type: "object", properties: { error: { type: "string" } } },
-          404: { type: "object", properties: { error: { type: "string" } } },
-        },
-      },
-    },
-    submitFeedbackHandler
-  );
-
-  // Get evidence graph only
-  fastify.get<{ Params: RCAParams }>(
-    "/v1/rca/:id/evidence-graph",
-    {
-      schema: {
-        params: {
-          type: "object",
-          properties: {
-            id: { type: "string", format: "uuid" },
-          },
-          required: ["id"],
-        },
-        response: {
-          404: { type: "object", properties: { error: { type: "string" } } },
-        },
-      },
-    },
-    getEvidenceGraphHandler
-  );
-
-  logger.info("RCA routes registered");
-}

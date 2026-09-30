@@ -1,56 +1,54 @@
-version: "3.9"
-
+# Self-hosted Buglens: `cp .env.example .env`, fill it in, then `docker compose up -d`.
 services:
+  buglens:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://buglens:buglens@postgres:5432/buglens
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "3000:3000"
+    volumes:
+      - repos:/data/repos
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
   postgres:
-    image: postgres:15-alpine
-    container_name: buglens-postgres
+    image: postgres:16-alpine
     environment:
       POSTGRES_USER: buglens
-      POSTGRES_PASSWORD: buglens_dev_password
-      POSTGRES_DB: buglens_dev
+      POSTGRES_PASSWORD: buglens
+      POSTGRES_DB: buglens
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432" # localhost only, for `npm run dev`
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U buglens"]
-      interval: 10s
+      interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
+    restart: unless-stopped
 
   redis:
     image: redis:7-alpine
-    container_name: buglens-redis
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
     command: redis-server --appendonly yes
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
+      interval: 5s
       timeout: 5s
-      retries: 5
-
-  localstack:
-    image: localstack/localstack:3.0
-    container_name: buglens-localstack
-    ports:
-      - "4566:4566" # LocalStack Gateway
-    environment:
-      - SERVICES=s3
-      - DEBUG=0
-      - PERSISTENCE=1
-    volumes:
-      - localstack_data:/var/lib/localstack
-      - "/var/run/docker.sock:/var/run/docker.sock"
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      retries: 10
+    restart: unless-stopped
 
 volumes:
-  postgres_data:
-  redis_data:
-  localstack_data:
+  repos:
+  postgres:
+  redis:

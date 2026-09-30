@@ -3,129 +3,82 @@ import { z } from "zod";
 
 dotenv.config();
 
+const optionalString = z
+  .string()
+  .optional()
+  .transform((val) => (val && val.trim() !== "" ? val.trim() : undefined));
+
 const envSchema = z.object({
   // Application
   NODE_ENV: z
     .enum(["development", "staging", "production", "test"])
     .default("development"),
   PORT: z.coerce.number().default(3000),
-  FRONTEND_URL: z.string().default("http://localhost:3002"),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
+  // Public URL of this Buglens install, used for links in Slack messages.
+  PUBLIC_URL: z.string().url().default("http://localhost:3000"),
+  // Protects the web UI, the API and the deploy-tracking endpoint.
+  BUGLENS_ADMIN_TOKEN: z.string().min(16),
 
-  // Base URLs (validated for OAuth callbacks and notifications)
-  API_BASE_URL: z.string().url().optional(), // Backend API URL (e.g., https://api.buglens.com)
-  APP_BASE_URL: z.string().url().optional(), // Frontend app URL (e.g., https://app.buglens.com)
-
-  // CORS (comma-separated origins, e.g., "https://app.buglens.com,https://buglens.com")
-  CORS_ORIGINS: z
-    .string()
-    .optional()
-    .transform((val) =>
-      val ? val.split(",").map((s) => s.trim()) : undefined
-    ),
-
-  // Database
+  // Storage
   DATABASE_URL: z.string().url(),
-  DATABASE_POOL_MIN: z.coerce.number().default(2),
   DATABASE_POOL_MAX: z.coerce.number().default(10),
   DATABASE_SSL: z
     .enum(["true", "false"])
     .default("false")
     .transform((val) => val === "true"),
-
-  // Redis — primary connection via URL or explicit components.
-  // When REDIS_HOST is set the explicit vars take precedence over URL parsing,
-  // which avoids issues with managed-DB URLs that omit the password or use a
-  // non-standard format (e.g. DigitalOcean's DATABASE_URL binding for Redis).
   REDIS_URL: z.string().url().default("redis://localhost:6379"),
-  REDIS_HOST: z.string().optional(),
+  REDIS_HOST: optionalString,
   REDIS_PORT: z.coerce.number().optional(),
-  REDIS_PASSWORD: z.string().optional(),
+  REDIS_PASSWORD: optionalString,
   REDIS_TLS: z.coerce.boolean().default(false),
   REDIS_MAX_RETRIES: z.coerce.number().default(3),
 
-  // AWS
-  // No default — must be set explicitly when S3 or Secrets Manager is used.
-  // Different vendors embed regions differently in endpoint URLs (or not at all),
-  // so we never infer the region from the endpoint URL.
-  AWS_REGION: z.string().optional(),
-  AWS_ACCESS_KEY_ID: z.string().optional(),
-  AWS_SECRET_ACCESS_KEY: z.string().optional(),
-  S3_BUCKET_NAME: z.string().optional(),
-  S3_ENDPOINT: z.string().url().optional(),
-  SECRETS_MANAGER_PREFIX: z.string().default("buglens/"),
-
-  // Authentication
-  JWT_SECRET: z.string().min(32),
-  JWT_EXPIRES_IN: z.string().default("7d"),
-
-  // LLM Configuration
-  OPENAI_API_KEY: z.string().optional(),
-  ANTHROPIC_API_KEY: z.string().optional(),
-  LLM_PROVIDER: z.enum(["openai", "deepseek", "anthropic"]).default("openai"),
-  LLM_MODEL: z.string().optional(),
-  LLM_BASE_URL: z.string().url().optional(),
-
-  // Development Testing
-  ALLOW_DEV_ERRORS: z.coerce.boolean().default(true), // Allow processing local/dev errors
+  // LLM (bring your own key)
+  ANTHROPIC_API_KEY: optionalString,
+  BUGLENS_MODEL: z.string().default("claude-opus-5"),
+  BUGLENS_EFFORT: z.enum(["low", "medium", "high", "xhigh", "max"]).optional(),
+  BUGLENS_MAX_TOOL_CALLS: z.coerce.number().int().min(1).max(30).default(8),
+  BUGLENS_RCA_TIMEOUT_MS: z.coerce.number().default(120_000),
+  // Spend guard: the same Sentry issue is investigated at most once per this
+  // many hours, and no more than BUGLENS_MAX_RCAS_PER_HOUR run overall.
+  BUGLENS_ISSUE_COOLDOWN_HOURS: z.coerce.number().min(0).default(24),
+  BUGLENS_MAX_RCAS_PER_HOUR: z.coerce.number().int().min(1).default(20),
 
   // Sentry
-  SENTRY_DSN: z.string().optional(),
-  SENTRY_WEBHOOK_SECRET: z.string().optional(),
-
-  // Slack
-  SLACK_CLIENT_ID: z.string().optional(),
-  SLACK_CLIENT_SECRET: z.string().optional(),
+  SENTRY_WEBHOOK_SECRET: optionalString,
+  SENTRY_AUTH_TOKEN: optionalString, // project:releases scope, for source maps
+  SENTRY_ORG: optionalString,
+  SENTRY_API_BASE_URL: z.string().url().default("https://sentry.io"),
+  // Process errors from local/dev environments too (off in production installs).
+  ALLOW_DEV_ERRORS: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((val) => val === "true"),
 
   // GitHub
-  GITHUB_APP_ID: z.string().optional(),
-  GITHUB_APP_NAME: z.string().optional(),
-  GITHUB_APP_PRIVATE_KEY_SECRET_ID: z.string().optional(),
-  GITHUB_WEBHOOK_SECRET: z.string().optional(),
+  GITHUB_TOKEN: optionalString, // fine-grained PAT with contents:read; optional for public repos
+  GITHUB_REPO: optionalString, // default repo, "owner/name"
+  // JSON map of Sentry project slug or id -> "owner/name", for multi-repo installs.
+  REPO_MAP: z
+    .string()
+    .optional()
+    .transform((val, ctx) => {
+      if (!val || val.trim() === "") return {} as Record<string, string>;
+      try {
+        return z.record(z.string()).parse(JSON.parse(val));
+      } catch {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'REPO_MAP must be JSON like {"my-project":"owner/repo"}',
+        });
+        return z.NEVER;
+      }
+    }),
+  REPO_CACHE_DIR: z.string().default(".buglens/repos"),
 
-  // GitHub OAuth for login
-  GITHUB_OAUTH_CLIENT_ID: z.string().optional(),
-  GITHUB_OAUTH_CLIENT_SECRET: z.string().optional(),
-
-  // Google OAuth for login
-  GOOGLE_OAUTH_CLIENT_ID: z.string().optional(),
-  GOOGLE_OAUTH_CLIENT_SECRET: z.string().optional(),
-
-  // Jira (Atlassian OAuth 2.0)
-  JIRA_CLIENT_ID: z.string().optional(),
-  JIRA_CLIENT_SECRET: z.string().optional(),
-
-  // Microsoft Teams (Azure AD OAuth 2.0)
-  TEAMS_CLIENT_ID: z.string().optional(),
-  TEAMS_CLIENT_SECRET: z.string().optional(),
-  TEAMS_TENANT_ID: z.string().optional(), // 'common' for multi-tenant apps
-
-  // Python integration
-  PYTHON_BIN: z.string().default("python3"),
-  PYTHON_ANALYZER_TIMEOUT_MS: z.coerce.number().default(10000),
-  PYTHON_LLM_TIMEOUT_MS: z.coerce.number().default(30000), // LLM calls need more time
-
-  // Rate Limits
-  RATE_LIMIT_FREE_EVENTS_PER_HOUR: z.coerce.number().default(100),
-  RATE_LIMIT_FREE_RCA_JOBS_PER_DAY: z.coerce.number().default(50),
-  RATE_LIMIT_FREE_LLM_TOKENS_PER_DAY: z.coerce.number().default(100000),
-
-  // Admin Security
-  PLATFORM_ADMIN_TOKEN: z.string().min(32).optional(), // Required for secret management API
-}).superRefine((env, ctx) => {
-  // If S3 is configured (bucket name is set), AWS_REGION must be provided explicitly.
-  // We do not infer the region from the endpoint URL because vendors encode regions
-  // differently (or not at all): DO Spaces puts it in the subdomain, Cloudflare R2 uses
-  // "auto", MinIO has no region in the URL, Backblaze uses a different path pattern.
-  if (env.S3_BUCKET_NAME && !env.AWS_REGION) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ["AWS_REGION"],
-      message:
-        "AWS_REGION is required when S3_BUCKET_NAME is set. " +
-        "Set it to match your storage provider's region (e.g. nyc3 for DO Spaces, us-east-1 for AWS).",
-    });
-  }
+  // Slack
+  SLACK_WEBHOOK_URL: optionalString,
 });
 
 export type Config = z.infer<typeof envSchema>;

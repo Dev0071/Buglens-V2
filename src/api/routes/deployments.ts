@@ -1,128 +1,50 @@
-import type { FastifyInstance } from "fastify";
-import { logger } from "../../utils/logger.js";
-import { trackDeploySchema } from "../../types/deployment.js";
-import {
-  recordDeployment,
-  listDeployments,
-  resolveDeploymentAtTime,
-} from "../../services/deployment-tracker.js";
+import type { FastifyPluginAsync } from "fastify";
+import { z } from "zod";
+import { query } from "../../db/client.js";
+import { requireToken } from "../auth.js";
 
-export async function deploymentRoutes(server: FastifyInstance): Promise<void> {
+const trackDeploySchema = z.object({
+  repo: z.string().regex(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/, "Must be owner/repo"),
+  sha: z.string().regex(/^[0-9a-f]{7,40}$/i, "Must be a git SHA"),
+  environment: z.string().min(1).max(64).default("production"),
+  deployed_at: z.string().datetime().optional(),
+});
+
+export const deploymentRoutes: FastifyPluginAsync = async (server) => {
+  server.addHook("preHandler", requireToken);
+
   /**
-   * POST /api/v1/track-deploy
+   * POST /api/deploys — call from CI after each deploy:
    *
-   * Called from CI/CD pipelines after a successful deploy. No browser
-   * exposure — authenticated via the org's deploy token (JWT).
-   *
-   * Example (GitHub Actions):
-   *   curl -X POST https://api.buglens.com/api/v1/track-deploy \
-   *     -H "Authorization: Bearer $BUGLENS_DEPLOY_TOKEN" \
+   *   curl -X POST "$BUGLENS_URL/api/deploys" \
+   *     -H "Authorization: Bearer $BUGLENS_ADMIN_TOKEN" \
    *     -H "Content-Type: application/json" \
-   *     -d '{"repo":"owner/repo","sha":"${{ github.sha }}","environment":"production"}'
-   */
-  server.post(
-    "/v1/track-deploy",
-    { schema: { tags: ["deployments"] } },
-    async (request, reply) => {
-      const orgId = request.getOrgId();
-      if (!orgId) {
-        return reply.status(401).send({ error: "Unauthorized" });
-      }
-
-      const parsed = trackDeploySchema.safeParse(request.body);
-      if (!parsed.success) {
-        return reply.status(400).send({
-          error: "Invalid payload",
-          details: parsed.error.flatten().fieldErrors,
-        });
-      }
-
-      try {
-        const deployment = await recordDeployment(orgId, parsed.data, "api");
-
-        logger.info(
-          { orgId, repo: deployment.repo_full_name, sha: deployment.commit_sha, environment: deployment.environment },
-          "Deployment tracked via API"
-        );
-
-        return reply.status(201).send({
-          id:          deployment.id,
-          repo:        deployment.repo_full_name,
-          sha:         deployment.commit_sha,
-          environment: deployment.environment,
-          deployed_at: deployment.deployed_at,
-        });
-      } catch (error) {
-        logger.error({ error, orgId }, "Failed to record deployment");
-        return reply.status(500).send({ error: "Failed to record deployment" });
-      }
-    }
-  );
-
-  /**
-   * GET /api/v1/deployments?repo=owner%2Frepo&limit=20
+   *     -d '{"repo":"owner/repo","sha":"'"$GITHUB_SHA"'","environment":"production"}'
    *
-   * Returns recent deployments for a repo — used by the SDK Setup page
-   * and the dashboard to show deploy history.
+   * With deploy history, suspects come from exactly the commits that shipped
+   * in the deploy that broke; without it, from the two weeks before the error.
    */
-  server.get(
-    "/v1/deployments",
-    { schema: { tags: ["deployments"] } },
-    async (request, reply) => {
-      const orgId = request.getOrgId();
-      if (!orgId) return reply.status(401).send({ error: "Unauthorized" });
-
-      const { repo, limit } = request.query as { repo?: string; limit?: string };
-      if (!repo) return reply.status(400).send({ error: "repo query param is required" });
-
-      try {
-        const deployments = await listDeployments(orgId, repo, limit ? parseInt(limit, 10) : 20);
-        return reply.send(deployments);
-      } catch (error) {
-        logger.error({ error, orgId, repo }, "Failed to list deployments");
-        return reply.status(500).send({ error: "Failed to list deployments" });
-      }
+  server.post("/deploys", async (request, reply) => {
+    const parsed = trackDeploySchema.safeParse(request.body);
+    if (!parsed.success) {
+      return reply.status(400).send({ error: parsed.error.flatten().fieldErrors });
     }
-  );
+    const d = parsed.data;
+    const result = await query<{ id: string }>(
+      `INSERT INTO deployments (repo, sha, environment, deployed_at)
+       VALUES ($1, $2, $3, COALESCE($4::timestamptz, now()))
+       RETURNING id`,
+      [d.repo, d.sha.toLowerCase(), d.environment, d.deployed_at ?? null]
+    );
+    return reply.status(201).send({ id: result.rows[0].id });
+  });
 
-  /**
-   * GET /api/v1/deployments/resolve?repo=owner%2Frepo&environment=production&at=<ISO8601>
-   *
-   * Debug endpoint — resolves the commit SHA for a given repo+env+timestamp.
-   * Useful for testing the pipeline without triggering a real Sentry event.
-   */
-  server.get(
-    "/v1/deployments/resolve",
-    { schema: { tags: ["deployments"] } },
-    async (request, reply) => {
-      const orgId = request.getOrgId();
-      if (!orgId) return reply.status(401).send({ error: "Unauthorized" });
-
-      const { repo, environment, at } = request.query as {
-        repo?: string;
-        environment?: string;
-        at?: string;
-      };
-
-      if (!repo || !environment || !at) {
-        return reply.status(400).send({ error: "repo, environment, and at params are required" });
-      }
-
-      const errorTimestamp = new Date(at);
-      if (isNaN(errorTimestamp.getTime())) {
-        return reply.status(400).send({ error: "at must be a valid ISO 8601 timestamp" });
-      }
-
-      try {
-        const match = await resolveDeploymentAtTime(orgId, repo, environment, errorTimestamp);
-        if (!match) {
-          return reply.status(404).send({ error: "No deployment found for the given params" });
-        }
-        return reply.send(match);
-      } catch (error) {
-        logger.error({ error, orgId }, "Failed to resolve deployment");
-        return reply.status(500).send({ error: "Failed to resolve deployment" });
-      }
-    }
-  );
-}
+  /** GET /api/deploys — recent deploys, newest first. */
+  server.get("/deploys", async () => {
+    const result = await query(
+      `SELECT id, repo, sha, environment, deployed_at
+         FROM deployments ORDER BY deployed_at DESC LIMIT 50`
+    );
+    return { deploys: result.rows };
+  });
+};

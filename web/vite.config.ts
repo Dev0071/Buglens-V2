@@ -1,19 +1,10 @@
-import { sentryVitePlugin } from "@sentry/vite-plugin";
-/// <reference types="vitest" />
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [
-    react(),
-    sentryVitePlugin({
-      org: "buglens",
-      project: "buglens-frontend",
-      // authToken is automatically read from .env.sentry-build-plugin
-    }),
-  ],
+  plugins: [react()],
 
   resolve: {
     alias: {
@@ -31,14 +22,7 @@ export default defineConfig({
     },
   },
 
-  test: {
-    globals: true,
-    environment: "jsdom",
-    setupFiles: "./src/test/setup.ts",
-    css: true,
-  },
-
   build: {
-    sourcemap: true,
+    sourcemap: false,
   },
 });

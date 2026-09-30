@@ -1,86 +1,47 @@
-# Buglens API Dockerfile
-# Multi-stage build for production
+# Buglens: API + RCA worker + web UI in one image.
 
-# ============================================
-# Stage 1: Builder
-# ============================================
-FROM node:20-alpine AS builder
-
+FROM node:20-alpine AS build
 WORKDIR /app
 
-# Install build dependencies
-RUN apk add --no-cache python3 make g++
-
-# Copy package files
-COPY package*.json ./
-COPY tsconfig.json ./
-
-# Install all dependencies (including dev)
+COPY package*.json tsconfig.json ./
 RUN npm ci
-
-# Copy source code
 COPY src/ ./src/
-COPY migrations/ ./migrations/
+RUN npx tsc -p tsconfig.json --outDir dist
 
-# Build TypeScript
-RUN npm run build
+COPY web/package*.json ./web/
+RUN npm --prefix web ci
+COPY web/ ./web/
+RUN npm --prefix web run build
 
-# ============================================
-# Stage 2: Production Dependencies
-# ============================================
 FROM node:20-alpine AS deps
-
 WORKDIR /app
-
 COPY package*.json ./
-RUN npm ci --only=production
+RUN npm ci --omit=dev
 
-# ============================================
-# Stage 3: Production Runner
-# ============================================
-FROM node:20-alpine AS runner
-
+FROM node:20-alpine
 WORKDIR /app
 
-# Install Python + build toolchain, install deps, then strip toolchain.
-# Building in the same stage as runtime avoids Python ABI mismatches
-# (the .so files must match the exact Python version that loads them).
-COPY python/requirements.txt /tmp/py-requirements.txt
-RUN apk add --no-cache python3 py3-pip && \
-    apk add --no-cache --virtual .build-deps gcc musl-dev python3-dev && \
-    pip3 install --no-cache-dir --break-system-packages -r /tmp/py-requirements.txt && \
-    apk del .build-deps && \
-    rm -f /tmp/py-requirements.txt
+# git: the agent reads the deployed code from a local clone.
+RUN apk add --no-cache git && \
+    addgroup --system --gid 1001 buglens && \
+    adduser --system --uid 1001 --ingroup buglens buglens && \
+    mkdir -p /data/repos && chown buglens:buglens /data/repos
 
-# Create non-root user
-RUN addgroup --system --gid 1001 nodejs && \
-    adduser --system --uid 1001 buglens
-
-# Copy built application
-COPY --from=builder /app/dist ./dist
 COPY --from=deps /app/node_modules ./node_modules
-COPY --from=builder /app/package.json ./
-
-# Copy Python analyzers
-COPY python/ ./python/
-
-# Copy migrations for runtime execution
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/web/dist ./web/dist
+COPY package.json .node-pg-migraterc.cjs ./
 COPY migrations/ ./migrations/
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
-    CMD wget --no-verbose --tries=1 --spider http://localhost:3000/health || exit 1
+ENV NODE_ENV=production \
+    PORT=3000 \
+    REPO_CACHE_DIR=/data/repos
 
-# Switch to non-root user
 USER buglens
-
-# Expose port
 EXPOSE 3000
+VOLUME ["/data/repos"]
 
-# Set environment
-ENV NODE_ENV=production
-ENV PORT=3000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD wget -q --spider http://localhost:3000/api/health || exit 1
 
-# Run migrations then start API + workers in one process (staging)
-# For production, override with: node dist/src/api/server.js (separate worker container)
-CMD ["sh", "-c", "npm run migrate:up && node dist/src/main.js"]
+CMD ["sh", "-c", "npx node-pg-migrate up && node dist/src/main.js"]

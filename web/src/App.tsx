@@ -1,248 +1,76 @@
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate,
-  useSearchParams,
-  useNavigate,
-} from "react-router-dom";
-import { Suspense, lazy, useEffect } from "react";
-import { useAuthStore } from "@/store/auth";
-import { ThemeProvider } from "@/components/theme-provider";
-import { ToastProvider, Toaster } from "@/components/ui/toaster";
-import ErrorBoundary from "@/components/ui/ErrorBoundary";
-import AuthLayout from "@/layouts/AuthLayout";
-import DashboardLayout from "@/layouts/DashboardLayout";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
-import { apiClient } from "@/lib/api-client";
+import { useEffect, useState } from "react";
+import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
+import { getToken, setToken, UNAUTHORIZED_EVENT } from "@/lib/api";
+import RcaListPage from "@/pages/RcaListPage";
+import RcaPage from "@/pages/RcaPage";
 
-// Lazy load pages for better performance
-const LandingPage = lazy(() => import("@/pages/landing/LandingPage"));
-const LoginPage = lazy(() => import("@/pages/auth/LoginPage"));
-const SignupPage = lazy(() => import("@/pages/auth/SignupPage"));
-const DashboardPage = lazy(() => import("@/pages/dashboard/DashboardPage"));
-const EventsPage = lazy(() => import("@/pages/events/EventsPage"));
-const EventDetailPage = lazy(() => import("@/pages/events/EventDetailPage"));
-const RCADetailPage = lazy(() => import("@/pages/rca/RCADetailPage"));
-const SettingsPage = lazy(() => import("@/pages/settings/SettingsPage"));
-// Admin pages (lazy loaded)
-const OnboardingPage = lazy(() => import("@/pages/onboarding/OnboardingPage"));
-const AdminLayout = lazy(() => import("@/layouts/AdminLayout"));
-const AdminDashboardPage = lazy(
-  () => import("@/pages/admin/AdminDashboardPage")
-);
-const SecretManagementPage = lazy(
-  () => import("@/pages/admin/SecretManagementPage")
-);
-const OrganizationsPage = lazy(() => import("@/pages/admin/OrganizationsPage"));
-const UsersPage = lazy(() => import("@/pages/admin/UsersPage"));
-const SystemHealthPage = lazy(() => import("@/pages/admin/SystemHealthPage"));
-const AuditLogsPage = lazy(() => import("@/pages/admin/AuditLogsPage"));
-
-/**
- * OAuth callback handler - processes token from URL after OAuth redirect
- */
-function OAuthCallbackHandler() {
-  const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    const token = searchParams.get("token");
-    const provider = searchParams.get("provider");
-    const error = searchParams.get("error");
-
-    if (error) {
-      // Clear URL params and show error
-      navigate("/login?error=" + error, { replace: true });
-      return;
-    }
-
-    if (token && provider) {
-      // Set the token in the auth store
-      useAuthStore.setState({ accessToken: token, isLoading: true });
-
-      // Fetch user data with the token
-      apiClient
-        .get<{
-          user: {
-            id: string;
-            email: string;
-            name: string;
-            orgId: string;
-            orgName: string;
-            role: "owner" | "admin" | "member";
-            avatarUrl?: string;
-          };
-          organization: {
-            id: string;
-            name: string;
-            plan: "free" | "pro" | "enterprise";
-            createdAt: string;
-          };
-        }>("/auth/me")
-        .then((response) => {
-          useAuthStore.setState({
-            user: response.user,
-            organization: response.organization,
-            isAuthenticated: true,
-            isLoading: false,
-          });
-          // Clear URL params and go to dashboard
-          navigate("/dashboard", { replace: true });
-        })
-        .catch(() => {
-          useAuthStore.setState({
-            accessToken: null,
-            isLoading: false,
-            error: "Failed to verify OAuth login",
-          });
-          navigate("/login?error=oauth_verification_failed", { replace: true });
-        });
-    }
-  }, [searchParams, navigate]);
-
-  return null;
-}
-
-/**
- * Protected route wrapper - redirects to login if not authenticated
- */
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isLoading } = useAuthStore();
-
-  if (isLoading) {
-    return <LoadingSpinner fullScreen />;
-  }
-
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
-
-  return <>{children}</>;
-}
-
-/**
- * Public route wrapper - redirects to dashboard if already authenticated
- */
-function PublicRoute({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isLoading } = useAuthStore();
-
-  if (isLoading) {
-    return <LoadingSpinner fullScreen />;
-  }
-
-  if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
-  }
-
-  return <>{children}</>;
-}
-
-/**
- * Main App component with routing configuration
- */
-function App() {
+function TokenPrompt({ onSaved }: { onSaved: () => void }) {
+  const [value, setValue] = useState("");
   return (
-    <ErrorBoundary>
-      <ThemeProvider defaultTheme="system" storageKey="buglens-theme">
-        <ToastProvider>
-          <BrowserRouter>
-            {/* Handle OAuth callback tokens */}
-            <OAuthCallbackHandler />
-            <Suspense fallback={<LoadingSpinner fullScreen />}>
-              <Routes>
-                {/* Landing page - public marketing page (default) */}
-                <Route path="/" element={<LandingPage />} />
-
-                {/* Public routes */}
-                <Route element={<AuthLayout />}>
-                  <Route
-                    path="/login"
-                    element={
-                      <PublicRoute>
-                        <LoginPage />
-                      </PublicRoute>
-                    }
-                  />
-                  <Route
-                    path="/signup"
-                    element={
-                      <PublicRoute>
-                        <SignupPage />
-                      </PublicRoute>
-                    }
-                  />
-                </Route>
-
-                {/* Protected routes */}
-                <Route
-                  element={
-                    <ProtectedRoute>
-                      <DashboardLayout />
-                    </ProtectedRoute>
-                  }
-                >
-                  <Route path="/dashboard" element={<DashboardPage />} />
-                  <Route path="/events" element={<EventsPage />} />
-                  <Route
-                    path="/events/:eventId"
-                    element={<EventDetailPage />}
-                  />
-                  <Route path="/rca/:rcaId" element={<RCADetailPage />} />
-                  <Route path="/settings" element={<SettingsPage />} />
-                  <Route path="/settings/profile" element={<SettingsPage />} />
-                  <Route path="/settings/team" element={<SettingsPage />} />
-                  <Route
-                    path="/settings/integrations"
-                    element={<SettingsPage />}
-                  />
-                  <Route path="/settings/sdk" element={<SettingsPage />} />
-                  <Route path="/settings/billing" element={<SettingsPage />} />
-                  <Route path="/settings/notifications" element={<SettingsPage />} />
-                  {/* Redirect old /integrations route to settings */}
-                  <Route
-                    path="/integrations"
-                    element={<Navigate to="/settings/integrations" replace />}
-                  />
-                </Route>
-
-                {/* Onboarding - protected, no sidebar layout */}
-                <Route
-                  path="/onboarding"
-                  element={
-                    <ProtectedRoute>
-                      <OnboardingPage />
-                    </ProtectedRoute>
-                  }
-                />
-
-                {/* Admin routes - protected with role check and admin token */}
-                <Route
-                  path="/admin"
-                  element={
-                    <ProtectedRoute>
-                      <AdminLayout />
-                    </ProtectedRoute>
-                  }
-                >
-                  <Route index element={<AdminDashboardPage />} />
-                  <Route path="secrets" element={<SecretManagementPage />} />
-                  <Route path="organizations" element={<OrganizationsPage />} />
-                  <Route path="users" element={<UsersPage />} />
-                  <Route path="system" element={<SystemHealthPage />} />
-                  <Route path="audit" element={<AuditLogsPage />} />
-                </Route>
-
-                {/* Catch all - redirect to landing */}
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </Suspense>
-            <Toaster />
-          </BrowserRouter>
-        </ToastProvider>
-      </ThemeProvider>
-    </ErrorBoundary>
+    <form
+      className="mx-auto mt-24 max-w-sm px-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        setToken(value.trim());
+        onSaved();
+      }}
+    >
+      <h1 className="text-lg font-semibold">Buglens</h1>
+      <label htmlFor="token" className="mt-4 block text-sm text-zinc-600 dark:text-zinc-400">
+        Admin token (<span className="font-mono">BUGLENS_ADMIN_TOKEN</span>)
+      </label>
+      <input
+        id="token"
+        type="password"
+        autoFocus
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        className="mt-1 w-full rounded-md border border-zinc-300 bg-transparent px-3 py-2 text-sm dark:border-zinc-700"
+      />
+      <button
+        type="submit"
+        disabled={!value.trim()}
+        className="mt-3 w-full rounded-md bg-brand-500 px-3 py-2 text-sm font-medium text-zinc-950 hover:bg-brand-400 disabled:opacity-50"
+      >
+        Continue
+      </button>
+    </form>
   );
 }
 
-export default App;
+export default function App() {
+  const [hasToken, setHasToken] = useState(() => !!getToken());
+
+  useEffect(() => {
+    const onUnauthorized = () => setHasToken(false);
+    window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
+  }, []);
+
+  if (!hasToken) return <TokenPrompt onSaved={() => setHasToken(true)} />;
+
+  return (
+    <BrowserRouter>
+      <header className="border-b border-zinc-200 dark:border-zinc-800">
+        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
+          <Link to="/" className="font-semibold">Buglens</Link>
+          <button
+            onClick={() => {
+              setToken(null);
+              setHasToken(false);
+            }}
+            className="text-xs text-zinc-500 hover:underline"
+          >
+            Sign out
+          </button>
+        </div>
+      </header>
+      <main className="mx-auto max-w-4xl px-4 py-6">
+        <Routes>
+          <Route path="/" element={<RcaListPage />} />
+          <Route path="/rca/:id" element={<RcaPage />} />
+        </Routes>
+      </main>
+    </BrowserRouter>
+  );
+}
