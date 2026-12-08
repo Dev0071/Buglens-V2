@@ -1,0 +1,124 @@
+{
+  "id": "eslint-eslint-7305",
+  "status": "candidate",
+  "review_notes": "Latent bug: every SZZ culprit predates the previous release, so 'no suspect' is accepted. SZZ candidates: 5ef839ed \"New: Add consistent and ..-as-needed to object-shorthand (fixes #5438) (#5439)\" (6 lines); 2fee8ade \"Fix: object-shorthand's consistent-as-needed option (issue #7214) (#7215)\" (1 lines)",
+  "repo": "eslint/eslint",
+  "issue_url": "https://github.com/eslint/eslint/issues/7305",
+  "issue_title": "object-shorthand consistent-as-needed crashes linting after last object-shorthand rule update",
+  "occurred_at": "2016-10-04T18:19:48Z",
+  "deployed_sha": "d6e5fc4b657957c52d9463dd9df591ceb605e01c",
+  "deployed_sha_source": "release v3.7.1 (named in the issue)",
+  "previous_deploy_sha": "029e844f23252962eeb7cd2a7bec8e1ff4ee0ba0",
+  "event": {
+    "event_id": "harvest-eslint-eslint-7305",
+    "timestamp": 1475605188,
+    "environment": "production",
+    "level": "error",
+    "platform": "node",
+    "exception": {
+      "values": [
+        {
+          "type": "TypeError",
+          "value": "Cannot read property 'type' of undefined",
+          "stacktrace": {
+            "frames": [
+              {
+                "filename": "lib/eslint.js",
+                "abs_path": "lib/eslint.js",
+                "lineno": 898,
+                "colno": 36,
+                "function": "Controller.enter",
+                "in_app": true
+              },
+              {
+                "filename": "lib/util/comment-event-generator.js",
+                "abs_path": "lib/util/comment-event-generator.js",
+                "lineno": 97,
+                "colno": 23,
+                "function": "CommentEventGenerator.enterNode",
+                "in_app": true
+              },
+              {
+                "filename": "lib/code-path-analysis/code-path-analyzer.js",
+                "abs_path": "lib/code-path-analysis/code-path-analyzer.js",
+                "lineno": 608,
+                "colno": 23,
+                "function": "CodePathAnalyzer.enterNode",
+                "in_app": true
+              },
+              {
+                "filename": "lib/util/node-event-generator.js",
+                "abs_path": "lib/util/node-event-generator.js",
+                "lineno": 40,
+                "colno": 22,
+                "function": "NodeEventGenerator.enterNode",
+                "in_app": true
+              },
+              {
+                "filename": "events.js",
+                "abs_path": "events.js",
+                "lineno": 182,
+                "colno": 7,
+                "function": "EventEmitter.emit",
+                "in_app": false
+              },
+              {
+                "filename": "events.js",
+                "abs_path": "events.js",
+                "lineno": 90,
+                "colno": 13,
+                "function": "emitOne",
+                "in_app": false
+              },
+              {
+                "filename": "lib/rules/object-shorthand.js",
+                "abs_path": "lib/rules/object-shorthand.js",
+                "lineno": 215,
+                "colno": 21,
+                "function": "EventEmitter.ObjectExpression",
+                "in_app": true
+              },
+              {
+                "filename": "lib/rules/object-shorthand.js",
+                "abs_path": "lib/rules/object-shorthand.js",
+                "lineno": 196,
+                "colno": 66,
+                "function": "checkConsistency",
+                "in_app": true
+              },
+              {
+                "filename": "lib/rules/object-shorthand.js",
+                "abs_path": "lib/rules/object-shorthand.js",
+                "lineno": 160,
+                "colno": 22,
+                "function": "isRedundant",
+                "in_app": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "crash": {
+    "file": "lib/rules/object-shorthand.js",
+    "line": 160,
+    "text": "if (value.type === \"FunctionExpression\") {",
+    "line_check": "matches"
+  },
+  "expected": {
+    "root_cause": "DRAFT (rewrite as the mechanism): fixed by \"Fix: avoid `object-shorthand` crash with spread properties (fixes #7305) (#7306)\". Issue: \"object-shorthand consistent-as-needed crashes linting after last object-shorthand rule update\".",
+    "culprit_shas": [
+      "5ef839edbc7e6fdabbcd468e93661f144d7262c9",
+      "2fee8adeeb89e8b7f5a9c4fce991a4cc84c9b100"
+    ],
+    "accept_no_suspect": true,
+    "regression": false,
+    "fix_sha": "51bfadee7800831da5bf01e8b43b5a793ec108d4",
+    "fix_url": "https://github.com/eslint/eslint/commit/51bfadee7800831da5bf01e8b43b5a793ec108d4",
+    "fix_title": "Fix: avoid `object-shorthand` crash with spread properties (fixes #7305) (#7306)",
+    "fix_files": [
+      "lib/rules/object-shorthand.js"
+    ]
+  }
+}

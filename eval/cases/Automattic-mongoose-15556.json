@@ -1,0 +1,132 @@
+{
+  "id": "Automattic-mongoose-15556",
+  "status": "candidate",
+  "review_notes": "Latent bug: every SZZ culprit predates the previous release, so 'no suspect' is accepted. SZZ candidates: 0e4c771f \"fix(model): allow defining discriminator virtuals and methods using schema options\" (1 lines); 266076eb \"refactor(model): move discriminator to its own file\" (1 lines)",
+  "repo": "Automattic/mongoose",
+  "issue_url": "https://github.com/Automattic/mongoose/issues/15556",
+  "issue_title": "Allow discriminator models to add new statics",
+  "occurred_at": "2025-07-30T10:59:50Z",
+  "deployed_sha": "1ced175977d1ebb7ed049964a0ddf9242634f49c",
+  "deployed_sha_source": "release 8.16.5 (latest before the issue)",
+  "previous_deploy_sha": "9b0c0839312358365b998eb35bffcb8474a59e29",
+  "event": {
+    "event_id": "harvest-Automattic-mongoose-15556",
+    "timestamp": 1753873190,
+    "environment": "production",
+    "level": "error",
+    "platform": "node",
+    "exception": {
+      "values": [
+        {
+          "type": "Error",
+          "value": "Can't customize discriminator option statics (can only modify toJSON, toObject, _id, id, virtuals, methods)",
+          "stacktrace": {
+            "frames": [
+              {
+                "filename": "node:internal/modules/esm/translators",
+                "abs_path": "node:internal/modules/esm/translators",
+                "lineno": 298,
+                "colno": 15,
+                "function": "cjsLoader",
+                "in_app": false
+              },
+              {
+                "filename": "node:internal/modules/cjs/loader",
+                "abs_path": "node:internal/modules/cjs/loader",
+                "lineno": 1096,
+                "colno": 12,
+                "function": "Module._load",
+                "in_app": false
+              },
+              {
+                "filename": "node:internal/modules/cjs/loader",
+                "abs_path": "node:internal/modules/cjs/loader",
+                "lineno": 1275,
+                "colno": 32,
+                "function": "Module.load",
+                "in_app": false
+              },
+              {
+                "filename": "/Users/domh/.npm/_npx/fd45a72a545557e9/node_modules/tsx/dist/register-D46fvsV_.cjs",
+                "abs_path": "/Users/domh/.npm/_npx/fd45a72a545557e9/node_modules/tsx/dist/register-D46fvsV_.cjs",
+                "lineno": 3,
+                "colno": 1104,
+                "function": "Object.transformer",
+                "in_app": false
+              },
+              {
+                "filename": "node:internal/modules/cjs/loader",
+                "abs_path": "node:internal/modules/cjs/loader",
+                "lineno": 1529,
+                "colno": 14,
+                "function": "Module._compile",
+                "in_app": false
+              },
+              {
+                "filename": "/private/tmp/mongoose-discriminator-statics/index2.ts",
+                "abs_path": "/private/tmp/mongoose-discriminator-statics/index2.ts",
+                "lineno": 24,
+                "colno": 34,
+                "function": "Object.<anonymous>",
+                "in_app": false
+              },
+              {
+                "filename": "/private/tmp/mongoose-discriminator-statics/index2.ts",
+                "abs_path": "/private/tmp/mongoose-discriminator-statics/index2.ts",
+                "lineno": 21,
+                "colno": 32,
+                "function": "mongoose",
+                "in_app": false
+              },
+              {
+                "filename": "lib/model.js",
+                "abs_path": "lib/model.js",
+                "lineno": 973,
+                "colno": 12,
+                "function": "Model.discriminator",
+                "in_app": true
+              },
+              {
+                "filename": "lib/helpers/model/discriminator.js",
+                "abs_path": "lib/helpers/model/discriminator.js",
+                "lineno": 244,
+                "colno": 3,
+                "function": "discriminator",
+                "in_app": true
+              },
+              {
+                "filename": "lib/helpers/model/discriminator.js",
+                "abs_path": "lib/helpers/model/discriminator.js",
+                "lineno": 215,
+                "colno": 17,
+                "function": "merge",
+                "in_app": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "crash": {
+    "file": "lib/helpers/model/discriminator.js",
+    "line": 215,
+    "text": "throw new Error('Can\\'t customize discriminator option ' + _key +",
+    "line_check": "matches"
+  },
+  "expected": {
+    "root_cause": "DRAFT (rewrite as the mechanism): fixed by \"fix(model): allow setting `statics` option on discriminator schema\". Issue: \"Allow discriminator models to add new statics\".",
+    "culprit_shas": [
+      "0e4c771f51ae202d0cbbd91cfb14cb4f8f255e68",
+      "266076ebf405eb0380169ca47ed41ac492937812"
+    ],
+    "accept_no_suspect": true,
+    "regression": false,
+    "fix_sha": "69f9c7a0d3b431491c30a00c709d7012d3afc8ff",
+    "fix_url": "https://github.com/Automattic/mongoose/pull/15568",
+    "fix_title": "fix(model): allow setting `statics` option on discriminator schema",
+    "fix_files": [
+      "lib/helpers/model/discriminator.js"
+    ]
+  }
+}

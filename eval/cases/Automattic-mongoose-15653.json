@@ -1,0 +1,93 @@
+{
+  "id": "Automattic-mongoose-15653",
+  "status": "candidate",
+  "review_notes": "Latent bug: every SZZ culprit predates the previous release, so 'no suspect' is accepted. SZZ candidates: 2c469ca7 \"refactor(schema): add getPath() helper that handles drilling into arrays re: #7603\" (1 lines); b91db2b6 \"refactor: remove unnecessary variable re: code review comments\" (1 lines); 908d46b3 \"fix(castArrayFilters): handle casting on all fields of array filter\" (1 lines)",
+  "repo": "Automattic/mongoose",
+  "issue_url": "https://github.com/Automattic/mongoose/issues/15653",
+  "issue_title": "Error: Could not find path <path> in schema at _castArrayFilters when using Mixed type with arrayFilters",
+  "occurred_at": "2025-09-29T14:52:37Z",
+  "deployed_sha": "603b287c70573323100aeed83383ddf285132491",
+  "deployed_sha_source": "release 8.18.2 (named in the issue)",
+  "previous_deploy_sha": "e86c10260e3918c522ca7d458e3f3c5a40283aaf",
+  "event": {
+    "event_id": "harvest-Automattic-mongoose-15653",
+    "timestamp": 1759157557,
+    "environment": "production",
+    "level": "error",
+    "platform": "node",
+    "exception": {
+      "values": [
+        {
+          "type": "Error",
+          "value": "Could not find path \"arrayField.0.nestedDocument.0.id\" in schema",
+          "stacktrace": {
+            "frames": [
+              {
+                "filename": "lib/query.js",
+                "abs_path": "lib/query.js",
+                "lineno": 4627,
+                "colno": 80,
+                "function": "model.Query.exec",
+                "in_app": true
+              },
+              {
+                "filename": "lib/query.js",
+                "abs_path": "lib/query.js",
+                "lineno": 3482,
+                "colno": 3,
+                "function": "model.Query._findOneAndUpdate",
+                "in_app": true
+              },
+              {
+                "filename": "lib/query.js",
+                "abs_path": "lib/query.js",
+                "lineno": 2387,
+                "colno": 5,
+                "function": "_castArrayFilters",
+                "in_app": true
+              },
+              {
+                "filename": "lib/helpers/update/castArrayFilters.js",
+                "abs_path": "lib/helpers/update/castArrayFilters.js",
+                "lineno": 28,
+                "colno": 3,
+                "function": "castArrayFilters",
+                "in_app": true
+              },
+              {
+                "filename": "lib/helpers/update/castArrayFilters.js",
+                "abs_path": "lib/helpers/update/castArrayFilters.js",
+                "lineno": 105,
+                "colno": 15,
+                "function": "_castArrayFilters",
+                "in_app": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "crash": {
+    "file": "lib/helpers/update/castArrayFilters.js",
+    "line": 105,
+    "text": "throw new Error(`Could not find path \"${filterPath}\" in schema`);",
+    "line_check": "matches"
+  },
+  "expected": {
+    "root_cause": "DRAFT (rewrite as the mechanism): fixed by \"fix(schema): handle casting array filters underneath maps of Mixed\". Issue: \"Error: Could not find path <path> in schema at _castArrayFilters when using Mixed type with arrayFilters\".",
+    "culprit_shas": [
+      "2c469ca76f42fa0290a6978f16b9a9346d6c06d7",
+      "b91db2b66bd36e38ea11d3be96ace342886faa41",
+      "908d46b33a66aa9982af625d3f9be0b34ff2b794"
+    ],
+    "accept_no_suspect": true,
+    "regression": false,
+    "fix_sha": "7fe28f0ddea5a8afa271a1892045549d842b1de7",
+    "fix_url": "https://github.com/Automattic/mongoose/pull/15655",
+    "fix_title": "fix(schema): handle casting array filters underneath maps of Mixed",
+    "fix_files": [
+      "lib/helpers/schema/getPath.js"
+    ]
+  }
+}

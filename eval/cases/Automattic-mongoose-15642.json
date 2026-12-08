@@ -1,0 +1,149 @@
+{
+  "id": "Automattic-mongoose-15642",
+  "status": "candidate",
+  "review_notes": "Latent bug: every SZZ culprit predates the previous release, so 'no suspect' is accepted. SZZ candidates: 28f33773 \"refactor(query): expose castUpdate as a pure function internally\" (3 lines); 7bcc172f \"feat: add basic support for immutable properties re: #7671\" (2 lines); c3715007 \"fix(update): cast right hand side of `$pull` as a query instead of an update for document arrays\" (1 lines)",
+  "repo": "Automattic/mongoose",
+  "issue_url": "https://github.com/Automattic/mongoose/issues/15642",
+  "issue_title": "Unhandled exception occur when trying to update document",
+  "occurred_at": "2025-09-23T08:36:10Z",
+  "deployed_sha": "603b287c70573323100aeed83383ddf285132491",
+  "deployed_sha_source": "release 8.18.2 (latest before the issue)",
+  "previous_deploy_sha": "e86c10260e3918c522ca7d458e3f3c5a40283aaf",
+  "event": {
+    "event_id": "harvest-Automattic-mongoose-15642",
+    "timestamp": 1758616570,
+    "environment": "production",
+    "level": "error",
+    "platform": "node",
+    "exception": {
+      "values": [
+        {
+          "type": "TypeError",
+          "value": "Cannot read properties of undefined (reading 'split')",
+          "stacktrace": {
+            "frames": [
+              {
+                "filename": "/app/src/modules/assessments/assessments/controller/index.js",
+                "abs_path": "/app/src/modules/assessments/assessments/controller/index.js",
+                "lineno": 73,
+                "colno": 7,
+                "function": "updateSettings",
+                "in_app": false
+              },
+              {
+                "filename": "/app/src/modules/assessments/assessments/services/assessments.js",
+                "abs_path": "/app/src/modules/assessments/assessments/services/assessments.js",
+                "lineno": 843,
+                "colno": 9,
+                "function": "Object.updateSettings",
+                "in_app": false
+              },
+              {
+                "filename": "node:internal/process/task_queues",
+                "abs_path": "node:internal/process/task_queues",
+                "lineno": 105,
+                "colno": 5,
+                "function": "processTicksAndRejections",
+                "in_app": false
+              },
+              {
+                "filename": "lib/query.js",
+                "abs_path": "lib/query.js",
+                "lineno": 4627,
+                "colno": 80,
+                "function": "model.Query.exec",
+                "in_app": true
+              },
+              {
+                "filename": "lib/query.js",
+                "abs_path": "lib/query.js",
+                "lineno": 4150,
+                "colno": 23,
+                "function": "model.Query._updateOne",
+                "in_app": true
+              },
+              {
+                "filename": "lib/query.js",
+                "abs_path": "lib/query.js",
+                "lineno": 4062,
+                "colno": 25,
+                "function": "model.Query._updateThunk",
+                "in_app": true
+              },
+              {
+                "filename": "lib/query.js",
+                "abs_path": "lib/query.js",
+                "lineno": 4874,
+                "colno": 10,
+                "function": "model.Query._castUpdate",
+                "in_app": true
+              },
+              {
+                "filename": "lib/helpers/query/castUpdate.js",
+                "abs_path": "lib/helpers/query/castUpdate.js",
+                "lineno": 144,
+                "colno": 7,
+                "function": "castUpdate",
+                "in_app": true
+              },
+              {
+                "filename": "lib/helpers/query/castUpdate.js",
+                "abs_path": "lib/helpers/query/castUpdate.js",
+                "lineno": 384,
+                "colno": 27,
+                "function": "walkUpdatePath",
+                "in_app": true
+              },
+              {
+                "filename": "lib/schema.js",
+                "abs_path": "lib/schema.js",
+                "lineno": 2876,
+                "colno": 28,
+                "function": "Schema._getSchema",
+                "in_app": true
+              },
+              {
+                "filename": "lib/schema.js",
+                "abs_path": "lib/schema.js",
+                "lineno": 1233,
+                "colno": 23,
+                "function": "Schema.path",
+                "in_app": true
+              },
+              {
+                "filename": "lib/schema.js",
+                "abs_path": "lib/schema.js",
+                "lineno": 1934,
+                "colno": 25,
+                "function": "Schema.hasMixedParent",
+                "in_app": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "crash": {
+    "file": "lib/schema.js",
+    "line": 1934,
+    "text": "const subpaths = path.split(/\\./g);",
+    "line_check": "matches"
+  },
+  "expected": {
+    "root_cause": "DRAFT (rewrite as the mechanism): fixed by \"fix(query): reject all pathless update modifiers\". Issue: \"Unhandled exception occur when trying to update document\".",
+    "culprit_shas": [
+      "28f337730b4082ff54341cad870c44e031fda8e9",
+      "7bcc172f14b3f0e77a9c7a770bc8d7ba9ecf9118",
+      "c371500730310ad3a0362c91f16da2e1f91de8a8"
+    ],
+    "accept_no_suspect": true,
+    "regression": false,
+    "fix_sha": "41e559d787908558c570d43f7439f1bcd09c4687",
+    "fix_url": "https://github.com/Automattic/mongoose/pull/16387",
+    "fix_title": "fix(query): reject all pathless update modifiers",
+    "fix_files": [
+      "lib/helpers/query/castUpdate.js"
+    ]
+  }
+}

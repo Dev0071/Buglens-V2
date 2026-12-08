@@ -1,0 +1,107 @@
+{
+  "id": "eslint-eslint-11471",
+  "status": "candidate",
+  "review_notes": "Crash line doesn't match the error: the reporter may have run another version. Regression: a culprit shipped in the deploy range. SZZ candidates: 50183781 \"Chore: enable require-unicode-regexp on ESLint codebase (#11422)\" (3 lines)",
+  "repo": "eslint/eslint",
+  "issue_url": "https://github.com/eslint/eslint/issues/11471",
+  "issue_title": "`no-warning-comments` break on hyphen char",
+  "occurred_at": "2019-03-03T23:32:25Z",
+  "deployed_sha": "b00a5e9d8dc6c5f77eb0e4e0c58dfaf12a771d7b",
+  "deployed_sha_source": "release v5.15.0 (named in the issue)",
+  "previous_deploy_sha": "b2e94d868eaaf3e40cf671559e3c6b2c55e05d3a",
+  "event": {
+    "event_id": "harvest-eslint-eslint-11471",
+    "timestamp": 1551655945,
+    "environment": "production",
+    "level": "error",
+    "platform": "node",
+    "exception": {
+      "values": [
+        {
+          "type": "SyntaxError",
+          "value": "Error while loading rule 'no-warning-comments': Invalid regular expression: /^\\s*flow\\-typed version\\b/: Invalid escape",
+          "stacktrace": {
+            "frames": [
+              {
+                "filename": "lib/linter.js",
+                "abs_path": "lib/linter.js",
+                "lineno": 943,
+                "colno": 35,
+                "function": "preprocess.map.textBlock",
+                "in_app": true
+              },
+              {
+                "filename": "lib/linter.js",
+                "abs_path": "lib/linter.js",
+                "lineno": 894,
+                "colno": 31,
+                "function": "Linter._verifyWithoutProcessors",
+                "in_app": true
+              },
+              {
+                "filename": "lib/linter.js",
+                "abs_path": "lib/linter.js",
+                "lineno": 690,
+                "colno": 34,
+                "function": "runRules",
+                "in_app": true
+              },
+              {
+                "filename": "lib/linter.js",
+                "abs_path": "lib/linter.js",
+                "lineno": 732,
+                "colno": 31,
+                "function": "Object.keys.forEach.ruleId",
+                "in_app": true
+              },
+              {
+                "filename": "lib/linter.js",
+                "abs_path": "lib/linter.js",
+                "lineno": 578,
+                "colno": 21,
+                "function": "createRuleListeners",
+                "in_app": true
+              },
+              {
+                "filename": "lib/rules/no-warning-comments.js",
+                "abs_path": "lib/rules/no-warning-comments.js",
+                "lineno": 109,
+                "colno": 45,
+                "function": "Object.create",
+                "in_app": true
+              },
+              {
+                "filename": "lib/rules/no-warning-comments.js",
+                "abs_path": "lib/rules/no-warning-comments.js",
+                "lineno": 98,
+                "colno": 24,
+                "function": "convertToRegExp",
+                "in_app": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "crash": {
+    "file": "lib/rules/no-warning-comments.js",
+    "line": 98,
+    "text": "return new RegExp(prefix + escaped + suffix, \"iu\");",
+    "line_check": "unverified"
+  },
+  "expected": {
+    "root_cause": "DRAFT (rewrite as the mechanism): fixed by \"Fix: avoid creating invalid regex in no-warning-comments (fixes #11471) (#11472)\". Issue: \"`no-warning-comments` break on hyphen char\".",
+    "culprit_shas": [
+      "5018378131fd5190bbccca902c0cf4276ee1581a"
+    ],
+    "accept_no_suspect": false,
+    "regression": true,
+    "fix_sha": "458053b0b541f857bf233dacbde5ba80681820f8",
+    "fix_url": "https://github.com/eslint/eslint/commit/458053b0b541f857bf233dacbde5ba80681820f8",
+    "fix_title": "Fix: avoid creating invalid regex in no-warning-comments (fixes #11471) (#11472)",
+    "fix_files": [
+      "lib/rules/no-warning-comments.js"
+    ]
+  }
+}

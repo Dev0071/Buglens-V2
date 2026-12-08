@@ -1,0 +1,67 @@
+{
+  "id": "Automattic-mongoose-15565",
+  "status": "candidate",
+  "review_notes": "Latent bug: every SZZ culprit predates the previous release, so 'no suspect' is accepted. SZZ candidates: dd41187a \"feat(model): add Model.createSearchIndexes()\" (2 lines)",
+  "repo": "Automattic/mongoose",
+  "issue_url": "https://github.com/Automattic/mongoose/issues/15565",
+  "issue_title": "Setting autoSearchIndex to  true dont create search index",
+  "occurred_at": "2025-08-04T14:19:19Z",
+  "deployed_sha": "1f578885f37ab8f0440adfe3c33c086b601b90b9",
+  "deployed_sha_source": "release 8.17.0 (latest before the issue)",
+  "previous_deploy_sha": "1ced175977d1ebb7ed049964a0ddf9242634f49c",
+  "event": {
+    "event_id": "harvest-Automattic-mongoose-15565",
+    "timestamp": 1754317159,
+    "environment": "production",
+    "level": "error",
+    "platform": "node",
+    "exception": {
+      "values": [
+        {
+          "type": "TypeError",
+          "value": "this.ensureSearchIndexes is not a function. (In 'this.ensureSearchIndexes()', 'this.ensureSearchIndexes' is undefined)",
+          "stacktrace": {
+            "frames": [
+              {
+                "filename": "lib/model.js",
+                "abs_path": "lib/model.js",
+                "lineno": 1091,
+                "colno": 32,
+                "function": "_createSearchIndexes",
+                "in_app": true
+              },
+              {
+                "filename": "lib/model.js",
+                "abs_path": "lib/model.js",
+                "lineno": 1102,
+                "colno": 23,
+                "function": "<anonymous>",
+                "in_app": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "crash": {
+    "file": "lib/model.js",
+    "line": 1102,
+    "text": "return await this.ensureSearchIndexes();",
+    "line_check": "matches"
+  },
+  "expected": {
+    "root_cause": "DRAFT (rewrite as the mechanism): fixed by \"fix(model): call correct function in autoSearchIndex\". Issue: \"Setting autoSearchIndex to  true dont create search index\".",
+    "culprit_shas": [
+      "dd41187a3afd81b13d05fa465afe6a9632365576"
+    ],
+    "accept_no_suspect": true,
+    "regression": false,
+    "fix_sha": "ee6994cb13d1047adf107a80079a26074dee5488",
+    "fix_url": "https://github.com/Automattic/mongoose/pull/15569",
+    "fix_title": "fix(model): call correct function in autoSearchIndex",
+    "fix_files": [
+      "lib/model.js"
+    ]
+  }
+}
