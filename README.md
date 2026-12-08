@@ -78,19 +78,38 @@ Without it, Buglens uses a SHA in the Sentry release name if there is one (e.g. 
 ## Measuring accuracy
 
 ```bash
-npm run eval -- --dry    # crash-frame and suspect-ranking accuracy, no API calls
-npm run eval             # full investigation + graded root cause (uses your API key)
+npm run eval -- --real --dry    # real reported errors: crash frame + suspect ranking, no API calls
+npm run eval -- --real          # full investigation, graded against the maintainers' real fix
+npm run harvest -- --repo Automattic/mongoose --package mongoose   # collect more real cases
 ```
 
-Scenarios live in `eval/scenarios.ts` and results are appended to `eval/RESULTS.md`. The seed scenarios are synthetic. Add real errors with known causes to measure what matters for your codebase.
+Real cases come from closed GitHub issues with stack traces, pinned to the release the reporter ran, with the actual fix as ground truth. [eval/README.md](eval/README.md) covers harvesting, reviewing and the launch gate.
 
-## Development
+## Run it locally
+
+No Sentry project needed. You can replay a real error from the eval set.
 
 ```bash
+# 1. Postgres + Redis (Docker Desktop running)
 docker compose up -d postgres redis
+
+# 2. Config: start from the example (move any old .env aside first)
+[ -f .env ] && mv .env .env.old
+cp .env.example .env
+#    set BUGLENS_ADMIN_TOKEN (openssl rand -hex 24) and ANTHROPIC_API_KEY
+#    set GITHUB_REPO to the repo of the case you'll replay, e.g. Automattic/mongoose
+#    leave SENTRY_WEBHOOK_SECRET empty (the webhook then accepts ?token=)
+
+# 3. Install, migrate, run
 npm install && npm --prefix web install
 npm run migrate
-npm run dev            # API + worker on :3000
-npm run dev:web        # UI on :3001 with API proxy
-npm test
+npm run dev                  # API + worker on :3000
+npm run dev:web              # optional: UI with hot reload on :3001
+
+# 4. Send an error the way Sentry would
+npm run send-event -- --case Automattic-mongoose-15642
 ```
+
+The last command prints a link to the investigation. Open it and sign in with your `BUGLENS_ADMIN_TOKEN`.
+
+`npm run build` bundles the UI so `:3000` serves it too. `npm test` runs the unit tests. Set `TEST_DATABASE_URL` to also run the Postgres integration test.

@@ -12,7 +12,9 @@
     "test": "vitest run",
     "lint": "eslint . --ext .ts,.tsx",
     "migrate": "node-pg-migrate up",
-    "eval": "tsx scripts/eval-rca.ts"
+    "eval": "tsx scripts/eval-rca.ts",
+    "harvest": "tsx scripts/harvest-cases.ts",
+    "send-event": "tsx scripts/send-event.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.129.0",

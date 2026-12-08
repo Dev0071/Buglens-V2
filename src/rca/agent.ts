@@ -32,7 +32,9 @@ type ToolResult = Anthropic.Beta.BetaToolResultBlockParam;
 
 export const SYSTEM_PROMPT = `You investigate production errors and find their root cause in the code.
 
-You are given a production error, the code at the crash site as it was deployed, and the commits that most likely introduced it. Use the tools to check your hypothesis against the actual code before concluding — read callers, look at what changed, find where a bad value comes from. The deployed commit is fixed: every tool reads the code exactly as it was running.
+You are given a production error, the code at the crash site as it was deployed, and the commits that most likely introduced it.
+Use the tools to check your hypothesis against the actual code before concluding — read callers, look at what changed, find where a
+bad value comes from. The deployed commit is fixed: every tool reads the code exactly as it was running.
 
 When you are confident, or when the evidence runs out, call submit_rca:
 - root_cause: the mechanism of the failure, specific to this code — not a restatement of the error message.
