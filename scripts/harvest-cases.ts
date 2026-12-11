@@ -3,6 +3,7 @@
  *
  *   npx tsx scripts/harvest-cases.ts --repo eslint/eslint [--package eslint] [--limit 30]
  *     [--extra "label:regression"]   extra GitHub search qualifiers
+ *     [--check-fix 15642]            only print which fix it picks for one issue
  *
  * For each closed issue whose body contains a JavaScript stack trace that
  * runs through the repo's own code, it finds the commit that fixed it, picks
@@ -68,12 +69,14 @@ interface Issue {
   body: string | null;
   html_url: string;
   created_at: string;
+  closed_at?: string | null;
   pull_request?: unknown;
 }
 
 interface TimelineEvent {
   event: string;
   commit_id?: string | null;
+  created_at?: string;
   source?: { issue?: { number: number; pull_request?: { merged_at: string | null }; repository?: { full_name: string } } };
 }
 
@@ -215,29 +218,110 @@ async function szzCandidates(
 
 // -------------------------------------------------------------------- main
 
-async function findFix(issue: Issue): Promise<{ sha: string; title: string; url: string } | null> {
+/** Matches "fix #N", "fixes owner/repo#N", "closed #N", "resolves #N"... but not "re #N" or "see #N". */
+const closingRef = (n: number) =>
+  new RegExp(String.raw`\b(?:fix(?:e[sd])?|close[sd]?|resolve[sd]?)\b[:\s]+(?:[\w.-]+\/[\w.-]+)?#${n}\b`, "i");
+
+interface FixClaim {
+  sha: string;
+  title: string;
+  url: string;
+  at: Date;
+  /** Says it fixes this issue (closing keyword, or it closed the issue). */
+  keyword: boolean;
+  label: string;
+}
+
+/**
+ * Pick the change that fixed the issue:
+ * 1. keep changes that say they fix it (closing keyword, or the commit that closed it);
+ * 2. of those, take the earliest: the one that stopped the crash the reporter hit,
+ *    not a later follow-up that mentions the issue;
+ * 3. if none says so, take the last change merged before the issue was closed, and flag it;
+ * 4. list any other claimants in the review notes so the reviewer decides.
+ */
+async function findFix(
+  repo: Repo,
+  issue: Issue
+): Promise<{ sha: string; title: string; url: string; note: string } | null> {
   const timeline = await gh<TimelineEvent[]>(`/repos/${repoName}/issues/${issue.number}/timeline?per_page=100`);
-  const closed = timeline.filter((e) => e.event === "closed" && e.commit_id).pop();
-  if (closed?.commit_id) {
-    return { sha: closed.commit_id, title: "", url: `https://github.com/${repoName}/commit/${closed.commit_id}` };
+  const closing = closingRef(issue.number);
+  const head = (await repo.git(["rev-parse", "origin/HEAD"]).catch(() => "")).trim();
+  const claims: FixClaim[] = [];
+  const seen = new Set<string>();
+
+  // Commits that closed or referenced the issue, if they reached the default branch.
+  for (const e of timeline) {
+    if ((e.event !== "closed" && e.event !== "referenced") || !e.commit_id || seen.has(e.commit_id)) continue;
+    seen.add(e.commit_id);
+    const sha = await repo.ensureCommit(e.commit_id);
+    if (!sha) continue;
+    if (head && !(await repo.isAncestor(sha, head))) continue; // unmerged branch or fork
+    const [date, subject, body] = (await repo.git(["show", "-s", "--format=%cI%x1f%s%x1f%b", sha])).split("\x1f");
+    claims.push({
+      sha,
+      title: subject.trim(),
+      url: `https://github.com/${repoName}/commit/${sha}`,
+      at: new Date(date.trim()),
+      keyword: e.event === "closed" || closing.test(`${subject}\n${body}`),
+      label: `commit ${sha.slice(0, 8)}`,
+    });
   }
-  const prs = timeline.filter(
-    (e) =>
-      e.event === "cross-referenced" &&
-      e.source?.issue?.pull_request?.merged_at &&
-      e.source.issue.repository?.full_name === repoName
-  );
-  for (const e of prs.reverse()) {
-    const pr = await gh<{ merge_commit_sha: string | null; title: string; html_url: string }>(
-      `/repos/${repoName}/pulls/${e.source!.issue!.number}`
-    );
-    if (pr.merge_commit_sha) return { sha: pr.merge_commit_sha, title: pr.title, url: pr.html_url };
+
+  // Merged PRs in this repo that cross-reference the issue.
+  for (const e of timeline) {
+    const src = e.source?.issue;
+    if (e.event !== "cross-referenced" || !src?.pull_request?.merged_at || src.repository?.full_name !== repoName) continue;
+    const pr = await gh<{
+      number: number;
+      merge_commit_sha: string | null;
+      title: string;
+      body: string | null;
+      html_url: string;
+      merged_at: string;
+    }>(`/repos/${repoName}/pulls/${src.number}`);
+    if (!pr.merge_commit_sha || seen.has(pr.merge_commit_sha)) continue;
+    seen.add(pr.merge_commit_sha);
+    let text = `${pr.title}\n${pr.body ?? ""}`;
+    if (!closing.test(text)) {
+      const commits = await gh<Array<{ commit: { message: string } }>>(
+        `/repos/${repoName}/pulls/${pr.number}/commits?per_page=100`
+      );
+      text += "\n" + commits.map((c) => c.commit.message).join("\n");
+    }
+    claims.push({
+      sha: pr.merge_commit_sha,
+      title: pr.title,
+      url: pr.html_url,
+      at: new Date(pr.merged_at),
+      keyword: closing.test(text),
+      label: `PR #${pr.number}`,
+    });
   }
-  const referenced = timeline.filter((e) => e.event === "referenced" && e.commit_id).pop();
-  if (referenced?.commit_id) {
-    return { sha: referenced.commit_id, title: "", url: `https://github.com/${repoName}/commit/${referenced.commit_id}` };
+
+  if (claims.length === 0) return null;
+  claims.sort((a, b) => a.at.getTime() - b.at.getTime());
+  const day = (c: FixClaim) => c.at.toISOString().slice(0, 10);
+
+  const claimants = claims.filter((c) => c.keyword);
+  if (claimants.length > 0) {
+    const [pick, ...others] = claimants;
+    const note = others.length
+      ? `Fix: ${pick.label} (${day(pick)}), the earliest of several changes that say they fix #${issue.number}; ` +
+        `also: ${others.map((c) => `${c.label} (${day(c)})`).join(", ")}. Check the chosen one stopped the crash.`
+      : "";
+    return { sha: pick.sha, title: pick.title, url: pick.url, note };
   }
-  return null;
+
+  const closedAt = issue.closed_at ? new Date(issue.closed_at) : null;
+  const before = closedAt ? claims.filter((c) => c.at <= closedAt) : [];
+  const pick = before.length ? before[before.length - 1] : claims[0];
+  return {
+    sha: pick.sha,
+    title: pick.title,
+    url: pick.url,
+    note: `No change says it fixes #${issue.number}: ${pick.label} (${day(pick)}) was chosen by timing. Verify the fix.`,
+  };
 }
 
 async function harvestIssue(repo: Repo, files: Map<string, string[]>, issue: Issue): Promise<string> {
@@ -249,7 +333,7 @@ async function harvestIssue(repo: Repo, files: Map<string, string[]>, issue: Iss
   const inRepo = stack.frames.filter((f) => packageRelative(f.path) || !normalize(f.path).includes("node_modules/"));
   if (!inRepo.some((f) => packageRelative(f.path))) return "no frames in this package";
 
-  const fix = await findFix(issue);
+  const fix = await findFix(repo, issue);
   if (!fix) return "no fix commit found";
   const fixSha = await repo.ensureCommit(fix.sha);
   if (!fixSha) return `fix ${fix.sha.slice(0, 8)} not in repo`;
@@ -323,6 +407,7 @@ async function harvestIssue(repo: Repo, files: Map<string, string[]>, issue: Iss
     id,
     status: "candidate",
     review_notes: [
+      fix.note,
       lineCheck === "unverified"
         ? `Crash line doesn't match the error${ident ? ` (no '${ident}')` : ""}: the reporter may have run another version.`
         : "",
@@ -370,6 +455,15 @@ async function main() {
   mkdirSync(CASES_DIR, { recursive: true });
   console.log(`Cloning/fetching ${repoName}…`);
   const repo = await openRepo(repoName!);
+
+  // --check-fix N: print which fix the harvester picks for one issue, write nothing.
+  const checkFix = arg("--check-fix");
+  if (checkFix) {
+    const issue = await gh<Issue>(`/repos/${repoName}/issues/${checkFix}`);
+    const fix = await findFix(repo, issue);
+    console.log(fix ? `#${checkFix} → ${fix.sha.slice(0, 9)} ${fix.title}\n${fix.url}\n${fix.note}` : `#${checkFix}: no fix found`);
+    return;
+  }
 
   const q = encodeURIComponent(
     `repo:${repoName} is:issue is:closed reason:completed "Error:" "    at " in:body ${extraQuery}`.trim()
