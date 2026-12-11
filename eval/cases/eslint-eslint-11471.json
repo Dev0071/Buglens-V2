@@ -1,7 +1,7 @@
 {
   "id": "eslint-eslint-11471",
-  "status": "candidate",
-  "review_notes": "Crash line doesn't match the error: the reporter may have run another version. Regression: a culprit shipped in the deploy range. SZZ candidates: 50183781 \"Chore: enable require-unicode-regexp on ESLint codebase (#11422)\" (3 lines)",
+  "status": "verified",
+  "review_notes": "Reviewed 2026-12-10. Crash line matches the error: line 98 builds the RegExp with 'iu' and the error is an invalid escape in that regex, so line_check is resolved. Culprit 50183781 added the 'u' flag to line 98 (behavior change, not a refactor). Fix 458053b removes 'u' from both calls, and its message names 50183781 as the cause. Regression confirmed.",
   "repo": "eslint/eslint",
   "issue_url": "https://github.com/eslint/eslint/issues/11471",
   "issue_title": "`no-warning-comments` break on hyphen char",
@@ -91,7 +91,7 @@
     "line_check": "unverified"
   },
   "expected": {
-    "root_cause": "DRAFT (rewrite as the mechanism): fixed by \"Fix: avoid creating invalid regex in no-warning-comments (fixes #11471) (#11472)\". Issue: \"`no-warning-comments` break on hyphen char\".",
+    "root_cause": "no-warning-comments builds a regex from each configured warning term and needlessly escapes hyphens, so 'flow-typed' becomes 'flow\\-typed'. Commit 50183781 added the 'u' flag to that RegExp call (line 98, and the second call on line 106); in unicode mode an unnecessary escape is a SyntaxError, so loading the rule throws 'Invalid escape' for any hyphenated term.",
     "culprit_shas": [
       "5018378131fd5190bbccca902c0cf4276ee1581a"
     ],

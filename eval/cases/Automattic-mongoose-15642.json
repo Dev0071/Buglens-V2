@@ -1,7 +1,7 @@
 {
   "id": "Automattic-mongoose-15642",
-  "status": "candidate",
-  "review_notes": "Latent bug: every SZZ culprit predates the previous release, so 'no suspect' is accepted. SZZ candidates: 28f33773 \"refactor(query): expose castUpdate as a pure function internally\" (3 lines); 7bcc172f \"feat: add basic support for immutable properties re: #7671\" (2 lines); c3715007 \"fix(update): cast right hand side of `$pull` as a query instead of an update for document arrays\" (1 lines)",
+  "status": "verified",
+  "review_notes": "Reviewed 2026-12-10. Harvester picked the wrong fix: 41e559d (PR #16387, Jul 2026) is a later follow-up. The real fix is 610dd20b1 (PR #15648, Sep 2025, 'Fix #15642'), named by the maintainer in the issue; it changes pref to prefix on line 383. Culprits cleared: 7bcc172f and c3715007 were blamed from the wrong fix, and 28f33773 only moved the buggy line from lib/query.js (refactor). The buggy line predates 2017, so latent; no suspect is the correct answer.",
   "repo": "Automattic/mongoose",
   "issue_url": "https://github.com/Automattic/mongoose/issues/15642",
   "issue_title": "Unhandled exception occur when trying to update document",
@@ -131,17 +131,13 @@
     "line_check": "matches"
   },
   "expected": {
-    "root_cause": "DRAFT (rewrite as the mechanism): fixed by \"fix(query): reject all pathless update modifiers\". Issue: \"Unhandled exception occur when trying to update document\".",
-    "culprit_shas": [
-      "28f337730b4082ff54341cad870c44e031fda8e9",
-      "7bcc172f14b3f0e77a9c7a770bc8d7ba9ecf9118",
-      "c371500730310ad3a0362c91f16da2e1f91de8a8"
-    ],
+    "root_cause": "When walkUpdatePath in castUpdate.js sees a modifier key like $each, it looks up the schema at the parent path 'pref' instead of the key. If $each is placed directly under an operator with no field name ({ $push: { $each: [...] } }), pref is undefined, so schema._getSchema(undefined) reaches Schema.hasMixedParent, which calls undefined.split() and throws a TypeError instead of a clear validation error.",
+    "culprit_shas": [],
     "accept_no_suspect": true,
     "regression": false,
-    "fix_sha": "41e559d787908558c570d43f7439f1bcd09c4687",
-    "fix_url": "https://github.com/Automattic/mongoose/pull/16387",
-    "fix_title": "fix(query): reject all pathless update modifiers",
+    "fix_sha": "610dd20b1c7e50d2aab9ca39d0c853d449c57c3e",
+    "fix_url": "https://github.com/Automattic/mongoose/pull/15648",
+    "fix_title": "fix(update): avoid throwing error if update has a top-level $addToSet",
     "fix_files": [
       "lib/helpers/query/castUpdate.js"
     ]
