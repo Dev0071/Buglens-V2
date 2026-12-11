@@ -1,0 +1,175 @@
+{
+  "id": "Automattic-mongoose-8731",
+  "status": "candidate",
+  "review_notes": "Latent bug: every SZZ culprit predates the previous release, so 'no suspect' is accepted. SZZ candidates: 312355c1 \"fix(populate): don't try to populate embedded discriminator that has populated path but no `refPath`\" (1 lines); 3f776a44 \"fix(populate): support embedded discriminators with `refPath` when not all discriminator schemas have `refPath`\" (1 lines)",
+  "repo": "Automattic/mongoose",
+  "issue_url": "https://github.com/Automattic/mongoose/issues/8731",
+  "issue_title": "`normalizedRefPath.split is not a function` when using function for `refPath`",
+  "occurred_at": "2020-03-27T18:03:11Z",
+  "deployed_sha": "1883bc086d172a8c79252649c46a8b1ac168b13b",
+  "deployed_sha_source": "release 5.9.6 (named in the issue)",
+  "previous_deploy_sha": "6065eff835e78fe649b6839f4f500fccbf90fd18",
+  "event": {
+    "event_id": "harvest-Automattic-mongoose-8731",
+    "timestamp": 1585332191,
+    "environment": "production",
+    "level": "error",
+    "platform": "node",
+    "exception": {
+      "values": [
+        {
+          "type": "TypeError",
+          "value": "normalizedRefPath.split is not a function",
+          "stacktrace": {
+            "frames": [
+              {
+                "filename": "node_modules/mongodb/lib/core/cursor.js",
+                "abs_path": "node_modules/mongodb/lib/core/cursor.js",
+                "lineno": 694,
+                "colno": 38,
+                "in_app": false
+              },
+              {
+                "filename": "node_modules/mongodb/lib/core/cursor.js",
+                "abs_path": "node_modules/mongodb/lib/core/cursor.js",
+                "lineno": 32,
+                "colno": 5,
+                "function": "handleCallback",
+                "in_app": false
+              },
+              {
+                "filename": "node_modules/mongodb/lib/cursor.js",
+                "abs_path": "node_modules/mongodb/lib/cursor.js",
+                "lineno": 840,
+                "colno": 27,
+                "in_app": false
+              },
+              {
+                "filename": "node_modules/mongodb/lib/cursor.js",
+                "abs_path": "node_modules/mongodb/lib/cursor.js",
+                "lineno": 953,
+                "colno": 12,
+                "function": "Cursor.close",
+                "in_app": false
+              },
+              {
+                "filename": "node_modules/mongodb/lib/cursor.js",
+                "abs_path": "node_modules/mongodb/lib/cursor.js",
+                "lineno": 934,
+                "colno": 16,
+                "function": "completeClose",
+                "in_app": false
+              },
+              {
+                "filename": "node_modules/mongodb/lib/utils.js",
+                "abs_path": "node_modules/mongodb/lib/utils.js",
+                "lineno": 128,
+                "colno": 55,
+                "function": "handleCallback",
+                "in_app": false
+              },
+              {
+                "filename": "node_modules/mongodb/lib/cursor.js",
+                "abs_path": "node_modules/mongodb/lib/cursor.js",
+                "lineno": 840,
+                "colno": 66,
+                "in_app": false
+              },
+              {
+                "filename": "node_modules/mongodb/lib/utils.js",
+                "abs_path": "node_modules/mongodb/lib/utils.js",
+                "lineno": 128,
+                "colno": 55,
+                "function": "handleCallback",
+                "in_app": false
+              },
+              {
+                "filename": "node_modules/mongodb/lib/utils.js",
+                "abs_path": "node_modules/mongodb/lib/utils.js",
+                "lineno": 731,
+                "colno": 5,
+                "in_app": false
+              },
+              {
+                "filename": "lib/query.js",
+                "abs_path": "lib/query.js",
+                "lineno": 1934,
+                "colno": 17,
+                "function": "cb",
+                "in_app": true
+              },
+              {
+                "filename": "lib/model.js",
+                "abs_path": "lib/model.js",
+                "lineno": 4243,
+                "colno": 10,
+                "function": "Function.Model.populate",
+                "in_app": true
+              },
+              {
+                "filename": "lib/helpers/promiseOrCallback.js",
+                "abs_path": "lib/helpers/promiseOrCallback.js",
+                "lineno": 9,
+                "colno": 12,
+                "function": "promiseOrCallback",
+                "in_app": true
+              },
+              {
+                "filename": "lib/model.js",
+                "abs_path": "lib/model.js",
+                "lineno": 4245,
+                "colno": 5,
+                "in_app": true
+              },
+              {
+                "filename": "lib/model.js",
+                "abs_path": "lib/model.js",
+                "lineno": 4270,
+                "colno": 5,
+                "function": "_populate",
+                "in_app": true
+              },
+              {
+                "filename": "lib/model.js",
+                "abs_path": "lib/model.js",
+                "lineno": 4300,
+                "colno": 21,
+                "function": "populate",
+                "in_app": true
+              },
+              {
+                "filename": "lib/helpers/populate/getModelsMapForPopulate.js",
+                "abs_path": "lib/helpers/populate/getModelsMapForPopulate.js",
+                "lineno": 216,
+                "colno": 40,
+                "function": "getModelsMapForPopulate",
+                "in_app": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "crash": {
+    "file": "lib/helpers/populate/getModelsMapForPopulate.js",
+    "line": 216,
+    "text": "const pieces = normalizedRefPath.split('.');",
+    "line_check": "matches"
+  },
+  "expected": {
+    "root_cause": "DRAFT (rewrite as the mechanism): fixed by \"fix(populate): handle `refPath` function in embedded discriminator\". Issue: \"`normalizedRefPath.split is not a function` when using function for `refPath`\".",
+    "culprit_shas": [
+      "312355c1c12117f2f9f6ab00d67aa9170318e9eb",
+      "3f776a44898b466ce79618dfc4695f7600627b28"
+    ],
+    "accept_no_suspect": true,
+    "regression": false,
+    "fix_sha": "16fe0cd39d0b19dae162e2293c1a0b2ec8df7d1c",
+    "fix_url": "https://github.com/Automattic/mongoose/commit/16fe0cd39d0b19dae162e2293c1a0b2ec8df7d1c",
+    "fix_title": "fix(populate): handle `refPath` function in embedded discriminator",
+    "fix_files": [
+      "lib/helpers/populate/getModelsMapForPopulate.js"
+    ]
+  }
+}

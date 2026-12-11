@@ -1,0 +1,97 @@
+{
+  "id": "Automattic-mongoose-5631",
+  "status": "candidate",
+  "review_notes": "Crash line doesn't match the error: the reporter may have run another version. No previous release found: suspects will use the 14-day window. SZZ candidates: aa6dbb89 \"Remove $inc hack: now no longer backwards compatible to mongodb 2.2\" (3 lines); 36a47c8a \"feat(model): emit error event when cb throws exception\" (1 lines)",
+  "repo": "Automattic/mongoose",
+  "issue_url": "https://github.com/Automattic/mongoose/issues/5631",
+  "issue_title": "findOneAndUpdate with upsert: true and overwrite: true inserts null for array values",
+  "occurred_at": "2017-09-08T12:40:16Z",
+  "deployed_sha": "5437b590d7baf22635d774dcc53e40066dd90a4a",
+  "deployed_sha_source": "parent of the fix commit (reporter's version unknown)",
+  "previous_deploy_sha": null,
+  "event": {
+    "event_id": "harvest-Automattic-mongoose-5631",
+    "timestamp": 1504874416,
+    "environment": "production",
+    "level": "error",
+    "platform": "node",
+    "exception": {
+      "values": [
+        {
+          "type": "AssertionError",
+          "value": "null == 'tag1'",
+          "stacktrace": {
+            "frames": [
+              {
+                "filename": "internal/process/next_tick.js",
+                "abs_path": "internal/process/next_tick.js",
+                "lineno": 104,
+                "colno": 9,
+                "function": "process._tickCallback",
+                "in_app": false
+              },
+              {
+                "filename": "internal/process/next_tick.js",
+                "abs_path": "internal/process/next_tick.js",
+                "lineno": 73,
+                "colno": 7,
+                "function": "_combinedTickCallback",
+                "in_app": false
+              },
+              {
+                "filename": "/.../node_modules/kareem/index.js",
+                "abs_path": "/.../node_modules/kareem/index.js",
+                "lineno": 131,
+                "colno": 16,
+                "in_app": false
+              },
+              {
+                "filename": "/.../node_modules/kareem/index.js",
+                "abs_path": "/.../node_modules/kareem/index.js",
+                "lineno": 273,
+                "colno": 21,
+                "in_app": false
+              },
+              {
+                "filename": "lib/model.js",
+                "abs_path": "lib/model.js",
+                "lineno": 3832,
+                "colno": 16,
+                "function": "Query.<anonymous>",
+                "in_app": true
+              },
+              {
+                "filename": "/.../test.js",
+                "abs_path": "/.../test.js",
+                "lineno": 31,
+                "colno": 12,
+                "in_app": false
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "crash": {
+    "file": "lib/model.js",
+    "line": 3832,
+    "text": "var _this = this;",
+    "line_check": "unverified"
+  },
+  "expected": {
+    "root_cause": "DRAFT (rewrite as the mechanism): fixed by \"fix(model): handle casting findOneAndUpdate() with overwrite and upsert\". Issue: \"findOneAndUpdate with upsert: true and overwrite: true inserts null for array values\".",
+    "culprit_shas": [
+      "aa6dbb8939b0279191646ce4b6c30eb7e2068ba1",
+      "36a47c8a373dae59e0d105ecc28b8c40d30cf2ae"
+    ],
+    "accept_no_suspect": false,
+    "regression": null,
+    "fix_sha": "f1d3330932e411ad78e5c290ee942fdce7ac40fe",
+    "fix_url": "https://github.com/Automattic/mongoose/commit/f1d3330932e411ad78e5c290ee942fdce7ac40fe",
+    "fix_title": "fix(model): handle casting findOneAndUpdate() with overwrite and upsert",
+    "fix_files": [
+      "lib/model.js"
+    ]
+  }
+}

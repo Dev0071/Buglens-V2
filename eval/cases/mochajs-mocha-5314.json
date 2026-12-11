@@ -1,0 +1,126 @@
+{
+  "id": "mochajs-mocha-5314",
+  "status": "candidate",
+  "review_notes": "Crash line doesn't match the error: the reporter may have run another version. Latent bug: every SZZ culprit predates the previous release, so 'no suspect' is accepted. SZZ candidates: 73bb8190 \"feat(esm): ability to decorate ESM module name before importing it (#4945)\" (2 lines); 8317f902 \"chore: migrate ESLint config to flat config (#5060)\" (1 lines); 9b4435db \"Import-first loading of test files (#4635)\" (1 lines)",
+  "repo": "mochajs/mocha",
+  "issue_url": "https://github.com/mochajs/mocha/issues/5314",
+  "issue_title": "🐛 Bug: Node.js v23 testing with .ts files",
+  "occurred_at": "2025-03-20T23:54:08Z",
+  "deployed_sha": "a87fb1130a877649e564e144a73b1716b6296cbd",
+  "deployed_sha_source": "release v11.1.0 (named in the issue)",
+  "previous_deploy_sha": "6caa9026eb120b136dc8210614b31310f8bff83b",
+  "event": {
+    "event_id": "harvest-mochajs-mocha-5314",
+    "timestamp": 1742514848,
+    "environment": "production",
+    "level": "error",
+    "platform": "node",
+    "exception": {
+      "values": [
+        {
+          "type": "SyntaxError",
+          "value": "Cannot use import statement outside a module",
+          "stacktrace": {
+            "frames": [
+              {
+                "filename": "lib/cli/run.js",
+                "abs_path": "lib/cli/run.js",
+                "lineno": 375,
+                "colno": 5,
+                "function": "Object.exports.handler",
+                "in_app": true
+              },
+              {
+                "filename": "lib/cli/run-helpers.js",
+                "abs_path": "lib/cli/run-helpers.js",
+                "lineno": 162,
+                "colno": 3,
+                "function": "singleRun",
+                "in_app": true
+              },
+              {
+                "filename": "lib/nodejs/esm-utils.js",
+                "abs_path": "lib/nodejs/esm-utils.js",
+                "lineno": 100,
+                "colno": 20,
+                "function": "Object.exports.loadFilesAsync",
+                "in_app": true
+              },
+              {
+                "filename": "lib/nodejs/esm-utils.js",
+                "abs_path": "lib/nodejs/esm-utils.js",
+                "lineno": 42,
+                "colno": 28,
+                "function": "Object.exports.requireOrImport",
+                "in_app": true
+              },
+              {
+                "filename": "lib/nodejs/esm-utils.js",
+                "abs_path": "lib/nodejs/esm-utils.js",
+                "lineno": 9,
+                "colno": 14,
+                "function": "formattedImport",
+                "in_app": true
+              },
+              {
+                "filename": "node:internal/modules/esm/loader",
+                "abs_path": "node:internal/modules/esm/loader",
+                "lineno": 644,
+                "colno": 26,
+                "function": "onImport.tracePromise.__proto__",
+                "in_app": false
+              },
+              {
+                "filename": "node:internal/modules/esm/module_job",
+                "abs_path": "node:internal/modules/esm/module_job",
+                "lineno": 274,
+                "colno": 25,
+                "function": "ModuleJob.run",
+                "in_app": false
+              },
+              {
+                "filename": "node:internal/modules/esm/translators",
+                "abs_path": "node:internal/modules/esm/translators",
+                "lineno": 207,
+                "colno": 7,
+                "function": "ModuleWrap.<anonymous>",
+                "in_app": false
+              },
+              {
+                "filename": "node:internal/modules/esm/translators",
+                "abs_path": "node:internal/modules/esm/translators",
+                "lineno": 122,
+                "colno": 25,
+                "function": "loadCJSModule",
+                "in_app": false
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "crash": {
+    "file": "lib/nodejs/esm-utils.js",
+    "line": 9,
+    "text": "return await exports.doImport(esmDecorator(url.pathToFileURL(file)));",
+    "line_check": "unverified"
+  },
+  "expected": {
+    "root_cause": "DRAFT (rewrite as the mechanism): fixed by \"feat: use require to load esm\". Issue: \"🐛 Bug: Node.js v23 testing with .ts files\".",
+    "culprit_shas": [
+      "73bb81904fa017fc474973ce9b1e8fc325709142",
+      "8317f902a11a5837d00581e7926b145d20f59b61",
+      "9b4435db8447bf681e7824b31902452f55678adb"
+    ],
+    "accept_no_suspect": true,
+    "regression": false,
+    "fix_sha": "41e24a242944da0cfc9d4d6989dede85f648cb40",
+    "fix_url": "https://github.com/mochajs/mocha/pull/5366",
+    "fix_title": "feat: use require to load esm",
+    "fix_files": [
+      "eslint.config.js",
+      "lib/nodejs/esm-utils.js"
+    ]
+  }
+}

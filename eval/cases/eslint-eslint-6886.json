@@ -1,0 +1,132 @@
+{
+  "id": "eslint-eslint-6886",
+  "status": "candidate",
+  "review_notes": "No previous release found: suspects will use the 14-day window. SZZ candidates: 26a6e078 \"Fix: Skip rest properties in no-dupe-keys (fixes 3042)\" (1 lines); 11395cae \"Fix: `no-dupe-keys` false negative (fixes #6801) (#6863)\" (1 lines)",
+  "repo": "eslint/eslint",
+  "issue_url": "https://github.com/eslint/eslint/issues/6886",
+  "issue_title": "Regression build failure in no-dupe-keys",
+  "occurred_at": "2016-08-11T17:19:58Z",
+  "deployed_sha": "e456fd3cf50f003dd03fbe57c86dfc871cf7e831",
+  "deployed_sha_source": "parent of the fix commit (reporter's version unknown)",
+  "previous_deploy_sha": null,
+  "event": {
+    "event_id": "harvest-eslint-eslint-6886",
+    "timestamp": 1470935998,
+    "environment": "production",
+    "level": "error",
+    "platform": "node",
+    "exception": {
+      "values": [
+        {
+          "type": "TypeError",
+          "value": "Cannot read property 'isPropertyDefined' of null",
+          "stacktrace": {
+            "frames": [
+              {
+                "filename": "lib/util/traverser.js",
+                "abs_path": "lib/util/traverser.js",
+                "lineno": 36,
+                "colno": 33,
+                "function": "Controller.Traverser.controller.traverse",
+                "in_app": true
+              },
+              {
+                "filename": "/var/lib/jenkins/workspace/Regression Build/eslint-plugin-import/node_modules/eslint/node_modules/estraverse/estraverse.js",
+                "abs_path": "/var/lib/jenkins/workspace/Regression Build/eslint-plugin-import/node_modules/eslint/node_modules/estraverse/estraverse.js",
+                "lineno": 501,
+                "colno": 28,
+                "function": "Controller.traverse",
+                "in_app": false
+              },
+              {
+                "filename": "/var/lib/jenkins/workspace/Regression Build/eslint-plugin-import/node_modules/eslint/node_modules/estraverse/estraverse.js",
+                "abs_path": "/var/lib/jenkins/workspace/Regression Build/eslint-plugin-import/node_modules/eslint/node_modules/estraverse/estraverse.js",
+                "lineno": 397,
+                "colno": 31,
+                "function": "Controller.__execute",
+                "in_app": false
+              },
+              {
+                "filename": "lib/eslint.js",
+                "abs_path": "lib/eslint.js",
+                "lineno": 895,
+                "colno": 36,
+                "function": "Controller.traverser.traverse.enter",
+                "in_app": true
+              },
+              {
+                "filename": "lib/util/comment-event-generator.js",
+                "abs_path": "lib/util/comment-event-generator.js",
+                "lineno": 97,
+                "colno": 23,
+                "function": "CommentEventGenerator.enterNode",
+                "in_app": true
+              },
+              {
+                "filename": "lib/code-path-analysis/code-path-analyzer.js",
+                "abs_path": "lib/code-path-analysis/code-path-analyzer.js",
+                "lineno": 608,
+                "colno": 23,
+                "function": "CodePathAnalyzer.enterNode",
+                "in_app": true
+              },
+              {
+                "filename": "lib/util/node-event-generator.js",
+                "abs_path": "lib/util/node-event-generator.js",
+                "lineno": 40,
+                "colno": 22,
+                "function": "NodeEventGenerator.enterNode",
+                "in_app": true
+              },
+              {
+                "filename": "events.js",
+                "abs_path": "events.js",
+                "lineno": 169,
+                "colno": 7,
+                "function": "EventEmitter.emit",
+                "in_app": false
+              },
+              {
+                "filename": "events.js",
+                "abs_path": "events.js",
+                "lineno": 77,
+                "colno": 13,
+                "function": "emitOne",
+                "in_app": false
+              },
+              {
+                "filename": "lib/rules/no-dupe-keys.js",
+                "abs_path": "lib/rules/no-dupe-keys.js",
+                "lineno": 116,
+                "colno": 25,
+                "function": "EventEmitter.Property",
+                "in_app": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "crash": {
+    "file": "lib/rules/no-dupe-keys.js",
+    "line": 116,
+    "text": "if (info.isPropertyDefined(node)) {",
+    "line_check": "matches"
+  },
+  "expected": {
+    "root_cause": "DRAFT (rewrite as the mechanism): fixed by \"Fix: `no-dupe-keys` type errors (fixes #6886) (#6889)\". Issue: \"Regression build failure in no-dupe-keys\".",
+    "culprit_shas": [
+      "26a6e078afb038644f5ac00243d7144bae9bc64d",
+      "11395cae6d9f2a2269715c6f88de3ab50b848f76"
+    ],
+    "accept_no_suspect": false,
+    "regression": null,
+    "fix_sha": "055742c68c51b6bc3a56981759dda81a9c4c60d7",
+    "fix_url": "https://github.com/eslint/eslint/commit/055742c68c51b6bc3a56981759dda81a9c4c60d7",
+    "fix_title": "Fix: `no-dupe-keys` type errors (fixes #6886) (#6889)",
+    "fix_files": [
+      "lib/rules/no-dupe-keys.js"
+    ]
+  }
+}

@@ -29,7 +29,9 @@ Results are appended to `eval/RESULTS.md`.
 | root cause | Graded by the model against the maintainers' actual fix diff (and the reviewer's root-cause text once written): correct / partial / wrong. |
 | useful | Correct root cause **and** no false blame. This is the headline number. |
 
-Gate before a public launch: **useful ≥ 70%** on at least 20 verified real cases, with **no false blame on latent bugs**, and **prefetch@3 ≥ 60%** on the regressions.
+Gate before a public launch: **useful ≥ 70%** on at least 20 verified real cases, with **no false blame on latent bugs**, and **prefetch@3 ≥ 60%** on the synthetic regressions.
+
+Real regressions are reported as a count ("prefetch@3: N of M real regressions"), not a percentage, and are not part of the gate. Harvesting showed regressions are rare in user-reported crashes (about 1 in 9 candidates across mocha, knex, eslint, mongoose and sequelize), too few for a percentage to mean anything.
 
 ## Getting real cases
 

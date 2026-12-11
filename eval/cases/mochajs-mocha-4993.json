@@ -1,0 +1,101 @@
+{
+  "id": "mochajs-mocha-4993",
+  "status": "candidate",
+  "review_notes": "Crash line doesn't match the error: the reporter may have run another version. Regression: a culprit shipped in the deploy range. SZZ candidates: 9b4435db \"Import-first loading of test files (#4635)\" (1 lines); 73bb8190 \"feat(esm): ability to decorate ESM module name before importing it (#4945)\" (1 lines); f6695f0d \"chore(esm): remove code for Node v12 (#4874)\" (1 lines)",
+  "repo": "mochajs/mocha",
+  "issue_url": "https://github.com/mochajs/mocha/issues/4993",
+  "issue_title": "🐛 Bug: esm-utils (mocha.addFile) should support URL",
+  "occurred_at": "2023-06-27T13:57:57Z",
+  "deployed_sha": "202e9b8b4d1b6611c96d95d631c49d631d88c827",
+  "deployed_sha_source": "release v10.2.0 (named in the issue)",
+  "previous_deploy_sha": "5f96d511dbf913f135b92198aab721a27f6b44fe",
+  "event": {
+    "event_id": "harvest-mochajs-mocha-4993",
+    "timestamp": 1687874277,
+    "environment": "production",
+    "level": "error",
+    "platform": "node",
+    "exception": {
+      "values": [
+        {
+          "type": "Error",
+          "value": "Cannot find module '/path/to/project/file:/path/to/project/suite.js'",
+          "stacktrace": {
+            "frames": [
+              {
+                "filename": "lib/nodejs/esm-utils.js",
+                "abs_path": "lib/nodejs/esm-utils.js",
+                "lineno": 100,
+                "colno": 20,
+                "function": "Object.exports.loadFilesAsync",
+                "in_app": true
+              },
+              {
+                "filename": "lib/nodejs/esm-utils.js",
+                "abs_path": "lib/nodejs/esm-utils.js",
+                "lineno": 53,
+                "colno": 16,
+                "function": "Object.exports.requireOrImport",
+                "in_app": true
+              },
+              {
+                "filename": "node:internal/modules/cjs/helpers",
+                "abs_path": "node:internal/modules/cjs/helpers",
+                "lineno": 108,
+                "colno": 18,
+                "function": "require",
+                "in_app": false
+              },
+              {
+                "filename": "node:internal/modules/cjs/loader",
+                "abs_path": "node:internal/modules/cjs/loader",
+                "lineno": 1098,
+                "colno": 19,
+                "function": "Module.require",
+                "in_app": false
+              },
+              {
+                "filename": "node:internal/modules/cjs/loader",
+                "abs_path": "node:internal/modules/cjs/loader",
+                "lineno": 871,
+                "colno": 27,
+                "function": "Function.Module._load",
+                "in_app": false
+              },
+              {
+                "filename": "node:internal/modules/cjs/loader",
+                "abs_path": "node:internal/modules/cjs/loader",
+                "lineno": 1026,
+                "colno": 15,
+                "function": "Function.Module._resolveFilename",
+                "in_app": false
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "crash": {
+    "file": "lib/nodejs/esm-utils.js",
+    "line": 53,
+    "text": "return require(file);",
+    "line_check": "unverified"
+  },
+  "expected": {
+    "root_cause": "DRAFT (rewrite as the mechanism): fixed by \"fix: support file: URLs in loadFilesAsync (#5833)\". Issue: \"🐛 Bug: esm-utils (mocha.addFile) should support URL\".",
+    "culprit_shas": [
+      "9b4435db8447bf681e7824b31902452f55678adb",
+      "73bb81904fa017fc474973ce9b1e8fc325709142",
+      "f6695f0df57f7ba8fae58341de0abeb7bdfd0d31"
+    ],
+    "accept_no_suspect": false,
+    "regression": true,
+    "fix_sha": "f9f9436aadc68ab496a30e5d9b7ffb72dfe4c32b",
+    "fix_url": "https://github.com/mochajs/mocha/commit/f9f9436aadc68ab496a30e5d9b7ffb72dfe4c32b",
+    "fix_title": "fix: support file: URLs in loadFilesAsync (#5833)",
+    "fix_files": [
+      "lib/nodejs/esm-utils.js"
+    ]
+  }
+}

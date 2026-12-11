@@ -1,0 +1,124 @@
+{
+  "id": "mochajs-mocha-3265",
+  "status": "candidate",
+  "review_notes": "Latent bug: every SZZ culprit predates the previous release, so 'no suspect' is accepted. SZZ candidates: 0b88e4be \"Added: --watch all .js in the CWD. Closes #139\" (2 lines); 8bf1f297 \"ensure windows compat with stack trace filter; closes #2502 (#2503)\" (1 lines); 1d486155 \"use ES6 in Node-only sources; closes #3146\" (1 lines)",
+  "repo": "mochajs/mocha",
+  "issue_url": "https://github.com/mochajs/mocha/issues/3265",
+  "issue_title": "\"utils.files is not a function\" (mocha: 5.0.2)",
+  "occurred_at": "2018-03-06T11:00:20Z",
+  "deployed_sha": "f2ee53c5ae4583b8117b842ffdbce6ed7387bcaf",
+  "deployed_sha_source": "release v5.0.2 (named in the issue)",
+  "previous_deploy_sha": "09ce746aa925d35317f2624fd36c77a31bb68e24",
+  "event": {
+    "event_id": "harvest-mochajs-mocha-3265",
+    "timestamp": 1520334020,
+    "environment": "production",
+    "level": "error",
+    "platform": "node",
+    "exception": {
+      "values": [
+        {
+          "type": "TypeError",
+          "value": "utils.files is not a function",
+          "stacktrace": {
+            "frames": [
+              {
+                "filename": "bootstrap_node.js",
+                "abs_path": "bootstrap_node.js",
+                "lineno": 608,
+                "colno": 3,
+                "in_app": false
+              },
+              {
+                "filename": "bootstrap_node.js",
+                "abs_path": "bootstrap_node.js",
+                "lineno": 187,
+                "colno": 16,
+                "function": "startup",
+                "in_app": false
+              },
+              {
+                "filename": "module.js",
+                "abs_path": "module.js",
+                "lineno": 684,
+                "colno": 10,
+                "function": "Function.Module.runMain",
+                "in_app": false
+              },
+              {
+                "filename": "module.js",
+                "abs_path": "module.js",
+                "lineno": 491,
+                "colno": 3,
+                "function": "Function.Module._load",
+                "in_app": false
+              },
+              {
+                "filename": "module.js",
+                "abs_path": "module.js",
+                "lineno": 499,
+                "colno": 12,
+                "function": "tryModuleLoad",
+                "in_app": false
+              },
+              {
+                "filename": "module.js",
+                "abs_path": "module.js",
+                "lineno": 556,
+                "colno": 32,
+                "function": "Module.load",
+                "in_app": false
+              },
+              {
+                "filename": "module.js",
+                "abs_path": "module.js",
+                "lineno": 654,
+                "colno": 10,
+                "function": "Object.Module._extensions..js",
+                "in_app": false
+              },
+              {
+                "filename": "module.js",
+                "abs_path": "module.js",
+                "lineno": 643,
+                "colno": 30,
+                "function": "Module._compile",
+                "in_app": false
+              },
+              {
+                "filename": "bin/_mocha",
+                "abs_path": "bin/_mocha",
+                "lineno": 532,
+                "colno": 28,
+                "function": "Object.<anonymous>",
+                "in_app": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "crash": {
+    "file": "bin/_mocha",
+    "line": 532,
+    "text": "const watchFiles = utils.files(cwd, [ 'js' ].concat(program.watchExtensions));",
+    "line_check": "matches"
+  },
+  "expected": {
+    "root_cause": "DRAFT (rewrite as the mechanism): fixed by \"restore removed methods which still used\". Issue: \"\"utils.files is not a function\" (mocha: 5.0.2)\".",
+    "culprit_shas": [
+      "0b88e4be4ed11fdebeef8f23b8235a61fc3f0c09",
+      "8bf1f297142b02128664523ab5a9b3d55b09c365",
+      "1d486155e37743e1ba3ea6384268911d7e922cd0"
+    ],
+    "accept_no_suspect": true,
+    "regression": false,
+    "fix_sha": "eb094216bc022efd0557316b6615bda392613443",
+    "fix_url": "https://github.com/mochajs/mocha/pull/3268",
+    "fix_title": "restore removed methods which still used",
+    "fix_files": [
+      "lib/utils.js"
+    ]
+  }
+}

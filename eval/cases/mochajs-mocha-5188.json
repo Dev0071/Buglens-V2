@@ -1,0 +1,133 @@
+{
+  "id": "mochajs-mocha-5188",
+  "status": "candidate",
+  "review_notes": "Crash line doesn't match the error: the reporter may have run another version. Latent bug: every SZZ culprit predates the previous release, so 'no suspect' is accepted. SZZ candidates: 2078c320 \"add support for running tests in parallel mode\" (3 lines); 02c04c48 \"fix: better tracking of seen objects in error serialization (#5032)\" (2 lines)",
+  "repo": "mochajs/mocha",
+  "issue_url": "https://github.com/mochajs/mocha/issues/5188",
+  "issue_title": "🐛 Bug: Setting readOnly properties in `breakCircularDeps` breaks the reporter in `parallel` mode with `allow-uncaught`",
+  "occurred_at": "2024-08-06T10:19:38Z",
+  "deployed_sha": "9692b3ae2cc98e228c01a47a2ef8f22f6c59c7a9",
+  "deployed_sha_source": "release v10.7.0 (named in the issue)",
+  "previous_deploy_sha": "9a1c45891f8d646c1bd540407ec7b3e63940deda",
+  "event": {
+    "event_id": "harvest-mochajs-mocha-5188",
+    "timestamp": 1722939578,
+    "environment": "production",
+    "level": "error",
+    "platform": "node",
+    "exception": {
+      "values": [
+        {
+          "type": "TypeError",
+          "value": "Cannot set property maxHeaderSize of #<Object> which has only a getter",
+          "stacktrace": {
+            "frames": [
+              {
+                "filename": "lib/utils.js",
+                "abs_path": "lib/utils.js",
+                "lineno": 679,
+                "colno": 18,
+                "function": "_breakCircularDeps",
+                "in_app": true
+              },
+              {
+                "filename": "lib/utils.js",
+                "abs_path": "lib/utils.js",
+                "lineno": 679,
+                "colno": 18,
+                "function": "_breakCircularDeps",
+                "in_app": true
+              },
+              {
+                "filename": "lib/utils.js",
+                "abs_path": "lib/utils.js",
+                "lineno": 679,
+                "colno": 18,
+                "function": "_breakCircularDeps",
+                "in_app": true
+              },
+              {
+                "filename": "lib/utils.js",
+                "abs_path": "lib/utils.js",
+                "lineno": 679,
+                "colno": 18,
+                "function": "_breakCircularDeps",
+                "in_app": true
+              },
+              {
+                "filename": "lib/utils.js",
+                "abs_path": "lib/utils.js",
+                "lineno": 679,
+                "colno": 18,
+                "function": "_breakCircularDeps",
+                "in_app": true
+              },
+              {
+                "filename": "lib/utils.js",
+                "abs_path": "lib/utils.js",
+                "lineno": 679,
+                "colno": 18,
+                "function": "_breakCircularDeps",
+                "in_app": true
+              },
+              {
+                "filename": "lib/utils.js",
+                "abs_path": "lib/utils.js",
+                "lineno": 679,
+                "colno": 18,
+                "function": "_breakCircularDeps",
+                "in_app": true
+              },
+              {
+                "filename": "lib/utils.js",
+                "abs_path": "lib/utils.js",
+                "lineno": 679,
+                "colno": 18,
+                "function": "_breakCircularDeps",
+                "in_app": true
+              },
+              {
+                "filename": "lib/utils.js",
+                "abs_path": "lib/utils.js",
+                "lineno": 679,
+                "colno": 18,
+                "function": "_breakCircularDeps",
+                "in_app": true
+              },
+              {
+                "filename": "lib/utils.js",
+                "abs_path": "lib/utils.js",
+                "lineno": 679,
+                "colno": 16,
+                "function": "_breakCircularDeps",
+                "in_app": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "crash": {
+    "file": "lib/utils.js",
+    "line": 679,
+    "text": "obj[k] = _breakCircularDeps(obj[k], k);",
+    "line_check": "unverified"
+  },
+  "expected": {
+    "root_cause": "DRAFT (rewrite as the mechanism): fixed by \"fix: support errors with circular dependencies in object values with --parallel\". Issue: \"🐛 Bug: Setting readOnly properties in `breakCircularDeps` breaks the reporter in `parallel` mode with `allow-uncaught`\".",
+    "culprit_shas": [
+      "2078c3203f55ee0e1783dc2fc9e20ac51dcb6896",
+      "02c04c48d751554532ceeeb59786b457847cd4f3"
+    ],
+    "accept_no_suspect": true,
+    "regression": false,
+    "fix_sha": "ba0fefe10b08a689cf49edc3818026938aa3a240",
+    "fix_url": "https://github.com/mochajs/mocha/pull/5212",
+    "fix_title": "fix: support errors with circular dependencies in object values with --parallel",
+    "fix_files": [
+      "lib/nodejs/serializer.js",
+      "lib/utils.js"
+    ]
+  }
+}

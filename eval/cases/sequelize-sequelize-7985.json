@@ -1,0 +1,147 @@
+{
+  "id": "sequelize-sequelize-7985",
+  "status": "candidate",
+  "review_notes": "Crash line doesn't match the error (no 'Symbol(Symbol.iterator)'): the reporter may have run another version. Regression: a culprit shipped in the deploy range. SZZ candidates: 4383922a \"feat(dependency): Support pg version 7 (#7888)\" (2 lines)",
+  "repo": "sequelize/sequelize",
+  "issue_url": "https://github.com/sequelize/sequelize/issues/7985",
+  "issue_title": "Connection-manager Error with Sequelize 4.4. and pg 7.0.1 (TypeError: Cannot read property 'Symbol(Symbol.iterator)' of undefined)",
+  "occurred_at": "2017-07-20T11:17:15Z",
+  "deployed_sha": "4383922ae910e64d8e22b91b97f4aed608973f3b",
+  "deployed_sha_source": "release v4.4.0 (named in the issue)",
+  "previous_deploy_sha": "85ee83d9f78be8c425adf20d119897a72c79a9ce",
+  "event": {
+    "event_id": "harvest-sequelize-sequelize-7985",
+    "timestamp": 1500549435,
+    "environment": "production",
+    "level": "error",
+    "platform": "node",
+    "exception": {
+      "values": [
+        {
+          "type": "TypeError",
+          "value": "Cannot read property 'Symbol(Symbol.iterator)' of undefined",
+          "stacktrace": {
+            "frames": [
+              {
+                "filename": "timers.js",
+                "abs_path": "timers.js",
+                "lineno": 596,
+                "colno": 5,
+                "function": "processImmediate [as _immediateCallback]",
+                "in_app": false
+              },
+              {
+                "filename": "timers.js",
+                "abs_path": "timers.js",
+                "lineno": 624,
+                "colno": 5,
+                "function": "tryOnImmediate",
+                "in_app": false
+              },
+              {
+                "filename": "timers.js",
+                "abs_path": "timers.js",
+                "lineno": 651,
+                "colno": 20,
+                "function": "runCallback",
+                "in_app": false
+              },
+              {
+                "filename": "C:/test/node_modules/bluebird/js/release/async.js",
+                "abs_path": "C:/test/node_modules/bluebird/js/release/async.js",
+                "lineno": 17,
+                "colno": 14,
+                "function": "Immediate.Async.drainQueues",
+                "in_app": false
+              },
+              {
+                "filename": "C:/test/node_modules/bluebird/js/release/async.js",
+                "abs_path": "C:/test/node_modules/bluebird/js/release/async.js",
+                "lineno": 143,
+                "colno": 10,
+                "function": "Async._drainQueues",
+                "in_app": false
+              },
+              {
+                "filename": "C:/test/node_modules/bluebird/js/release/async.js",
+                "abs_path": "C:/test/node_modules/bluebird/js/release/async.js",
+                "lineno": 133,
+                "colno": 16,
+                "function": "Async._drainQueue",
+                "in_app": false
+              },
+              {
+                "filename": "C:/test/node_modules/bluebird/js/release/promise.js",
+                "abs_path": "C:/test/node_modules/bluebird/js/release/promise.js",
+                "lineno": 693,
+                "colno": 18,
+                "function": "Promise._settlePromises",
+                "in_app": false
+              },
+              {
+                "filename": "C:/test/node_modules/bluebird/js/release/promise.js",
+                "abs_path": "C:/test/node_modules/bluebird/js/release/promise.js",
+                "lineno": 614,
+                "colno": 10,
+                "function": "Promise._settlePromise0",
+                "in_app": false
+              },
+              {
+                "filename": "C:/test/node_modules/bluebird/js/release/promise.js",
+                "abs_path": "C:/test/node_modules/bluebird/js/release/promise.js",
+                "lineno": 569,
+                "colno": 18,
+                "function": "Promise._settlePromise",
+                "in_app": false
+              },
+              {
+                "filename": "C:/test/node_modules/bluebird/js/release/promise.js",
+                "abs_path": "C:/test/node_modules/bluebird/js/release/promise.js",
+                "lineno": 512,
+                "colno": 31,
+                "function": "Promise._settlePromiseFromHandler",
+                "in_app": false
+              },
+              {
+                "filename": "C:/test/node_modules/bluebird/js/release/util.js",
+                "abs_path": "C:/test/node_modules/bluebird/js/release/util.js",
+                "lineno": 16,
+                "colno": 23,
+                "function": "tryCatcher",
+                "in_app": false
+              },
+              {
+                "filename": "lib/dialects/postgres/connection-manager.js",
+                "abs_path": "lib/dialects/postgres/connection-manager.js",
+                "lineno": 157,
+                "colno": 31,
+                "function": "Promise.then.result",
+                "in_app": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "crash": {
+    "file": "lib/dialects/postgres/connection-manager.js",
+    "line": 157,
+    "text": "for (const row of result.rows) {",
+    "line_check": "unverified"
+  },
+  "expected": {
+    "root_cause": "DRAFT (rewrite as the mechanism): fixed by \"fix(connection): pg connection initialization regression (#7986)\". Issue: \"Connection-manager Error with Sequelize 4.4. and pg 7.0.1 (TypeError: Cannot read property 'Symbol(Symbol.iterator)' of undefined)\".",
+    "culprit_shas": [
+      "4383922ae910e64d8e22b91b97f4aed608973f3b"
+    ],
+    "accept_no_suspect": false,
+    "regression": true,
+    "fix_sha": "f5927a6a1350e4fe949a8b9fb2f40ec3f3b78d82",
+    "fix_url": "https://github.com/sequelize/sequelize/commit/f5927a6a1350e4fe949a8b9fb2f40ec3f3b78d82",
+    "fix_title": "fix(connection): pg connection initialization regression (#7986)",
+    "fix_files": [
+      "lib/dialects/postgres/connection-manager.js"
+    ]
+  }
+}

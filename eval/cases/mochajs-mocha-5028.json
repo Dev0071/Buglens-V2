@@ -1,0 +1,126 @@
+{
+  "id": "mochajs-mocha-5028",
+  "status": "candidate",
+  "review_notes": "Latent bug: every SZZ culprit predates the previous release, so 'no suspect' is accepted. SZZ candidates: 21ba5ce8 \"fix --inspect and its ilk; closes #3681 (#3699)\" (13 lines); b5c0fb0a \"use yargs for option parsing and support config files\" (3 lines); 9e31e9dc \"fix handling of bareword args matching node flags; closes #3761\" (3 lines)",
+  "repo": "mochajs/mocha",
+  "issue_url": "https://github.com/mochajs/mocha/issues/5028",
+  "issue_title": "`TypeError: arg.split is not a function` when passed a numerical argument",
+  "occurred_at": "2023-11-14T18:09:04Z",
+  "deployed_sha": "202e9b8b4d1b6611c96d95d631c49d631d88c827",
+  "deployed_sha_source": "release v10.2.0 (named in the issue)",
+  "previous_deploy_sha": "5f96d511dbf913f135b92198aab721a27f6b44fe",
+  "event": {
+    "event_id": "harvest-mochajs-mocha-5028",
+    "timestamp": 1699985344,
+    "environment": "production",
+    "level": "error",
+    "platform": "node",
+    "exception": {
+      "values": [
+        {
+          "type": "TypeError",
+          "value": "arg.split is not a function",
+          "stacktrace": {
+            "frames": [
+              {
+                "filename": "node:internal/modules/run_main",
+                "abs_path": "node:internal/modules/run_main",
+                "lineno": 81,
+                "colno": 12,
+                "function": "Function.executeUserEntryPoint [as runMain]",
+                "in_app": false
+              },
+              {
+                "filename": "node:internal/modules/cjs/loader",
+                "abs_path": "node:internal/modules/cjs/loader",
+                "lineno": 878,
+                "colno": 12,
+                "function": "Module._load",
+                "in_app": false
+              },
+              {
+                "filename": "node:internal/modules/cjs/loader",
+                "abs_path": "node:internal/modules/cjs/loader",
+                "lineno": 1037,
+                "colno": 32,
+                "function": "Module.load",
+                "in_app": false
+              },
+              {
+                "filename": "node:internal/modules/cjs/loader",
+                "abs_path": "node:internal/modules/cjs/loader",
+                "lineno": 1213,
+                "colno": 10,
+                "function": "Module._extensions..js",
+                "in_app": false
+              },
+              {
+                "filename": "node:internal/modules/cjs/loader",
+                "abs_path": "node:internal/modules/cjs/loader",
+                "lineno": 1159,
+                "colno": 14,
+                "function": "Module._compile",
+                "in_app": false
+              },
+              {
+                "filename": "bin/mocha.js",
+                "abs_path": "bin/mocha.js",
+                "lineno": 27,
+                "colno": 14,
+                "function": "Object.<anonymous>",
+                "in_app": true
+              },
+              {
+                "filename": "lib/cli/options.js",
+                "abs_path": "lib/cli/options.js",
+                "lineno": 246,
+                "colno": 10,
+                "function": "loadOptions",
+                "in_app": true
+              },
+              {
+                "filename": "lib/cli/options.js",
+                "abs_path": "lib/cli/options.js",
+                "lineno": 111,
+                "colno": 67,
+                "function": "parse",
+                "in_app": true
+              },
+              {
+                "filename": "lib/cli/options.js",
+                "abs_path": "lib/cli/options.js",
+                "lineno": 113,
+                "colno": 24,
+                "in_app": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "crash": {
+    "file": "lib/cli/options.js",
+    "line": 113,
+    "text": "const pair = arg.split('=');",
+    "line_check": "matches"
+  },
+  "expected": {
+    "root_cause": "DRAFT (rewrite as the mechanism): fixed by \"fix: error handling for unexpected numeric arguments passed to cli\". Issue: \"`TypeError: arg.split is not a function` when passed a numerical argument\".",
+    "culprit_shas": [
+      "21ba5ce8b2be76277a690d3e164948754e94c1e6",
+      "b5c0fb0a26ee9f8fd574e78732a2cf715d7ab6ca",
+      "9e31e9dcfd45b958aa14961f35abbff8f7ea2b1b"
+    ],
+    "accept_no_suspect": true,
+    "regression": false,
+    "fix_sha": "210d658678a2ec3b6f85c59d4b300b4722671099",
+    "fix_url": "https://github.com/mochajs/mocha/pull/5263",
+    "fix_title": "fix: error handling for unexpected numeric arguments passed to cli",
+    "fix_files": [
+      "lib/cli/options.js",
+      "lib/cli/run-option-metadata.js",
+      "lib/utils.js"
+    ]
+  }
+}

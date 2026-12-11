@@ -1,0 +1,121 @@
+{
+  "id": "Automattic-mongoose-8317",
+  "status": "candidate",
+  "review_notes": "Fix: commit a3b4ea17 (2019-11-17), the earliest of several changes that say they fix #8317; also: commit b946225a (2019-11-19). Check the chosen one stopped the crash. Latent bug: every SZZ culprit predates the previous release, so 'no suspect' is accepted. SZZ candidates: 1536ba28 \"attempt to fix #3728\" (1 lines); 95490157 \"fix(populate): update top-level `populated()` when updating document array with populated subpaths\" (1 lines)",
+  "repo": "Automattic/mongoose",
+  "issue_url": "https://github.com/Automattic/mongoose/issues/8317",
+  "issue_title": "TypeError: Cannot read property '$__' of undefined at _updateParentPopulated",
+  "occurred_at": "2019-11-09T14:20:54Z",
+  "deployed_sha": "537217e663e3e1ded81348413c92c9107424b471",
+  "deployed_sha_source": "release 5.7.9 (named in the issue)",
+  "previous_deploy_sha": "fcbed7bbe1a90be845c74f1ed0eef63d6b599a93",
+  "event": {
+    "event_id": "harvest-Automattic-mongoose-8317",
+    "timestamp": 1573309254,
+    "environment": "production",
+    "level": "error",
+    "platform": "node",
+    "exception": {
+      "values": [
+        {
+          "type": "TypeError",
+          "value": "Cannot read property '$__' of undefined",
+          "stacktrace": {
+            "frames": [
+              {
+                "filename": "internal/process/next_tick.js",
+                "abs_path": "internal/process/next_tick.js",
+                "lineno": 180,
+                "colno": 9,
+                "function": "process._tickCallback",
+                "in_app": false
+              },
+              {
+                "filename": "internal/process/next_tick.js",
+                "abs_path": "internal/process/next_tick.js",
+                "lineno": 131,
+                "colno": 7,
+                "function": "_combinedTickCallback",
+                "in_app": false
+              },
+              {
+                "filename": "lib/query.js",
+                "abs_path": "lib/query.js",
+                "lineno": 2849,
+                "colno": 28,
+                "function": "process.nextTick",
+                "in_app": true
+              },
+              {
+                "filename": "lib/query.js",
+                "abs_path": "lib/query.js",
+                "lineno": 4351,
+                "colno": 12,
+                "in_app": true
+              },
+              {
+                "filename": "lib/model.js",
+                "abs_path": "lib/model.js",
+                "lineno": 4604,
+                "colno": 16,
+                "in_app": true
+              },
+              {
+                "filename": "/home/shaolin/Documents/software/normative-gui/controllers/theoryController.js",
+                "abs_path": "/home/shaolin/Documents/software/normative-gui/controllers/theoryController.js",
+                "lineno": 202,
+                "colno": 14,
+                "in_app": false
+              },
+              {
+                "filename": "/home/shaolin/Documents/software/normative-gui/models/theory.js",
+                "abs_path": "/home/shaolin/Documents/software/normative-gui/models/theory.js",
+                "lineno": 145,
+                "colno": 11,
+                "function": "model.theorySchema.methods.isIndependent",
+                "in_app": false
+              },
+              {
+                "filename": "lib/types/documentarray.js",
+                "abs_path": "lib/types/documentarray.js",
+                "lineno": 228,
+                "colno": 5,
+                "function": "CoreDocumentArray.splice",
+                "in_app": true
+              },
+              {
+                "filename": "lib/types/documentarray.js",
+                "abs_path": "lib/types/documentarray.js",
+                "lineno": 323,
+                "colno": 14,
+                "function": "_updateParentPopulated",
+                "in_app": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "crash": {
+    "file": "lib/types/documentarray.js",
+    "line": 323,
+    "text": "if (parent.$__.populated != null) {",
+    "line_check": "matches"
+  },
+  "expected": {
+    "root_cause": "DRAFT (rewrite as the mechanism): fixed by \"fix(documentarray): fix error when modifying array after `slice()`\". Issue: \"TypeError: Cannot read property '$__' of undefined at _updateParentPopulated\".",
+    "culprit_shas": [
+      "1536ba289e26f791e23fc2c1e5ceb01b1b204ab5",
+      "95490157f105e6d672744105cc1028ccd7e4d72f"
+    ],
+    "accept_no_suspect": true,
+    "regression": false,
+    "fix_sha": "a3b4ea17ddf2e740d54f3d677fce4f777a80df47",
+    "fix_url": "https://github.com/Automattic/mongoose/commit/a3b4ea17ddf2e740d54f3d677fce4f777a80df47",
+    "fix_title": "fix(documentarray): fix error when modifying array after `slice()`",
+    "fix_files": [
+      "lib/types/documentarray.js"
+    ]
+  }
+}

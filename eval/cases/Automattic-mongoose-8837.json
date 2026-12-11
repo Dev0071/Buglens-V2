@@ -1,0 +1,174 @@
+{
+  "id": "Automattic-mongoose-8837",
+  "status": "candidate",
+  "review_notes": "No change says it fixes #8837: commit 872ab265 (2020-04-30) was chosen by timing. Verify the fix. Latent bug: every SZZ culprit predates the previous release, so 'no suspect' is accepted. SZZ candidates: 3f776a44 \"fix(populate): support embedded discriminators with `refPath` when not all discriminator schemas have `refPath`\" (3 lines)",
+  "repo": "Automattic/mongoose",
+  "issue_url": "https://github.com/Automattic/mongoose/issues/8837",
+  "issue_title": "Cannot read property 'schema' of undefined for discriminated nested array when using `refPath`",
+  "occurred_at": "2020-04-22T12:28:53Z",
+  "deployed_sha": "e328b98df8f73134bdcaff10d32b0e087439848f",
+  "deployed_sha_source": "release 5.9.10 (named in the issue)",
+  "previous_deploy_sha": "b30213869c3e2c48bc3daa24b3eb28b8b36718d6",
+  "event": {
+    "event_id": "harvest-Automattic-mongoose-8837",
+    "timestamp": 1587558533,
+    "environment": "production",
+    "level": "error",
+    "platform": "node",
+    "exception": {
+      "values": [
+        {
+          "type": "TypeError",
+          "value": "Cannot read property 'schema' of undefined",
+          "stacktrace": {
+            "frames": [
+              {
+                "filename": "node_modules/mongodb/lib/core/cursor.js",
+                "abs_path": "node_modules/mongodb/lib/core/cursor.js",
+                "lineno": 685,
+                "colno": 38,
+                "in_app": false
+              },
+              {
+                "filename": "node_modules/mongodb/lib/core/cursor.js",
+                "abs_path": "node_modules/mongodb/lib/core/cursor.js",
+                "lineno": 32,
+                "colno": 5,
+                "function": "handleCallback",
+                "in_app": false
+              },
+              {
+                "filename": "node_modules/mongodb/lib/cursor.js",
+                "abs_path": "node_modules/mongodb/lib/cursor.js",
+                "lineno": 841,
+                "colno": 27,
+                "in_app": false
+              },
+              {
+                "filename": "node_modules/mongodb/lib/cursor.js",
+                "abs_path": "node_modules/mongodb/lib/cursor.js",
+                "lineno": 948,
+                "colno": 12,
+                "function": "Cursor.close",
+                "in_app": false
+              },
+              {
+                "filename": "node_modules/mongodb/lib/cursor.js",
+                "abs_path": "node_modules/mongodb/lib/cursor.js",
+                "lineno": 929,
+                "colno": 16,
+                "function": "completeClose",
+                "in_app": false
+              },
+              {
+                "filename": "node_modules/mongodb/lib/utils.js",
+                "abs_path": "node_modules/mongodb/lib/utils.js",
+                "lineno": 128,
+                "colno": 55,
+                "function": "handleCallback",
+                "in_app": false
+              },
+              {
+                "filename": "node_modules/mongodb/lib/cursor.js",
+                "abs_path": "node_modules/mongodb/lib/cursor.js",
+                "lineno": 841,
+                "colno": 66,
+                "in_app": false
+              },
+              {
+                "filename": "node_modules/mongodb/lib/utils.js",
+                "abs_path": "node_modules/mongodb/lib/utils.js",
+                "lineno": 128,
+                "colno": 55,
+                "function": "handleCallback",
+                "in_app": false
+              },
+              {
+                "filename": "node_modules/mongodb/lib/utils.js",
+                "abs_path": "node_modules/mongodb/lib/utils.js",
+                "lineno": 731,
+                "colno": 5,
+                "in_app": false
+              },
+              {
+                "filename": "lib/query.js",
+                "abs_path": "lib/query.js",
+                "lineno": 1934,
+                "colno": 17,
+                "function": "cb",
+                "in_app": true
+              },
+              {
+                "filename": "lib/model.js",
+                "abs_path": "lib/model.js",
+                "lineno": 4256,
+                "colno": 10,
+                "function": "Function.Model.populate",
+                "in_app": true
+              },
+              {
+                "filename": "lib/helpers/promiseOrCallback.js",
+                "abs_path": "lib/helpers/promiseOrCallback.js",
+                "lineno": 9,
+                "colno": 12,
+                "function": "promiseOrCallback",
+                "in_app": true
+              },
+              {
+                "filename": "lib/model.js",
+                "abs_path": "lib/model.js",
+                "lineno": 4258,
+                "colno": 5,
+                "in_app": true
+              },
+              {
+                "filename": "lib/model.js",
+                "abs_path": "lib/model.js",
+                "lineno": 4283,
+                "colno": 5,
+                "function": "_populate",
+                "in_app": true
+              },
+              {
+                "filename": "lib/model.js",
+                "abs_path": "lib/model.js",
+                "lineno": 4313,
+                "colno": 21,
+                "function": "populate",
+                "in_app": true
+              },
+              {
+                "filename": "lib/helpers/populate/getModelsMapForPopulate.js",
+                "abs_path": "lib/helpers/populate/getModelsMapForPopulate.js",
+                "lineno": 232,
+                "colno": 94,
+                "function": "getModelsMapForPopulate",
+                "in_app": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "crash": {
+    "file": "lib/helpers/populate/getModelsMapForPopulate.js",
+    "line": 232,
+    "text": "const discriminatorSchema = schematype.caster.discriminators[discriminatorValue].schema;",
+    "line_check": "matches"
+  },
+  "expected": {
+    "root_cause": "DRAFT (rewrite as the mechanism): fixed by \"Merge pull request #8878 from AbdelrahmanHafez/gh-8837-master\". Issue: \"Cannot read property 'schema' of undefined for discriminated nested array when using `refPath`\".",
+    "culprit_shas": [
+      "3f776a44898b466ce79618dfc4695f7600627b28"
+    ],
+    "accept_no_suspect": true,
+    "regression": false,
+    "fix_sha": "872ab265b3b6c2de3af1d6cc53478c053feac2ac",
+    "fix_url": "https://github.com/Automattic/mongoose/commit/872ab265b3b6c2de3af1d6cc53478c053feac2ac",
+    "fix_title": "Merge pull request #8878 from AbdelrahmanHafez/gh-8837-master",
+    "fix_files": [
+      "lib/helpers/populate/getModelsMapForPopulate.js"
+    ]
+  }
+}

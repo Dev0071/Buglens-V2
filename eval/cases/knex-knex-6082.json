@@ -1,0 +1,71 @@
+{
+  "id": "knex-knex-6082",
+  "status": "candidate",
+  "review_notes": "Crash line doesn't match the error: the reporter may have run another version. Latent bug: every SZZ culprit predates the previous release, so 'no suspect' is accepted. SZZ candidates: 2b633324 \" CLI: add --stub option to migration:make (#3316)\" (10 lines); 369bbd62 \"Improve Esm interop (#3985)\" (3 lines); 455fa533 \"log error message (#4534)\" (3 lines)",
+  "repo": "knex/knex",
+  "issue_url": "https://github.com/knex/knex/issues/6082",
+  "issue_title": "Error without actual reason in CLI due to TypeScript error",
+  "occurred_at": "2024-06-02T05:12:50Z",
+  "deployed_sha": "4ca3dd5bc28e0665c5bed55026fac2ec45489d81",
+  "deployed_sha_source": "release 3.1.0 (named in the issue)",
+  "previous_deploy_sha": "3ba9550346a4b0220566c32c94751e4c1fc85771",
+  "event": {
+    "event_id": "harvest-knex-knex-6082",
+    "timestamp": 1717305170,
+    "environment": "production",
+    "level": "error",
+    "platform": "node",
+    "exception": {
+      "values": [
+        {
+          "type": "TypeError",
+          "value": "Cannot convert object to primitive value",
+          "stacktrace": {
+            "frames": [
+              {
+                "filename": "bin/utils/cli-config-utils.js",
+                "abs_path": "bin/utils/cli-config-utils.js",
+                "lineno": 82,
+                "colno": 25,
+                "function": "exit",
+                "in_app": true
+              },
+              {
+                "filename": "/home/chiro/Git/oracle/node_modules/colorette/index.cjs",
+                "abs_path": "/home/chiro/Git/oracle/node_modules/colorette/index.cjs",
+                "lineno": 70,
+                "colno": 15,
+                "function": "Object.red",
+                "in_app": false
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "crash": {
+    "file": "bin/utils/cli-config-utils.js",
+    "line": 82,
+    "text": "console.error(color.red(text));",
+    "line_check": "unverified"
+  },
+  "expected": {
+    "root_cause": "DRAFT (rewrite as the mechanism): fixed by \"Improve CLI error reporting in some edge cases\". Issue: \"Error without actual reason in CLI due to TypeScript error\".",
+    "culprit_shas": [
+      "2b6333249a074e547020510e6f8cf03c9e06c4be",
+      "369bbd6293e5557f98f801ba3fca2775b97a868b",
+      "455fa5332d76dcc9e739b2c960634156491b950e"
+    ],
+    "accept_no_suspect": true,
+    "regression": false,
+    "fix_sha": "523d85665af5dac56f9df2492b5323ffbaf5bd18",
+    "fix_url": "https://github.com/knex/knex/pull/6265",
+    "fix_title": "Improve CLI error reporting in some edge cases",
+    "fix_files": [
+      "bin/cli.js",
+      "bin/knexfile-runtime-error.js",
+      "bin/utils/cli-config-utils.js"
+    ]
+  }
+}

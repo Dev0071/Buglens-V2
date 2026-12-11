@@ -1,0 +1,116 @@
+{
+  "id": "Automattic-mongoose-3579",
+  "status": "candidate",
+  "review_notes": "No previous release found: suspects will use the 14-day window. SZZ candidates: 47f68069 \"fix; handle #1530 when overwriting arrays (Fix #3575)\" (5 lines); b64cfcf9 \"Remove __proto__\" (4 lines); 9c842cf9 \"Fix #2678\" (1 lines)",
+  "repo": "Automattic/mongoose",
+  "issue_url": "https://github.com/Automattic/mongoose/issues/3579",
+  "issue_title": "regression in v4.2.6: Cannot read property 'model' of undefined in array.js",
+  "occurred_at": "2015-11-17T08:55:29Z",
+  "deployed_sha": "3ec1911a136a72b6696d80e0d485008cfc0c6399",
+  "deployed_sha_source": "parent of the fix commit (reporter's version unknown)",
+  "previous_deploy_sha": null,
+  "event": {
+    "event_id": "harvest-Automattic-mongoose-3579",
+    "timestamp": 1447750529,
+    "environment": "production",
+    "level": "error",
+    "platform": "node",
+    "exception": {
+      "values": [
+        {
+          "type": "TypeError",
+          "value": "Cannot read property 'model' of undefined",
+          "stacktrace": {
+            "frames": [
+              {
+                "filename": "node.js",
+                "abs_path": "node.js",
+                "lineno": 387,
+                "colno": 13,
+                "function": "process._tickDomainCallback",
+                "in_app": false
+              },
+              {
+                "filename": "node.js",
+                "abs_path": "node.js",
+                "lineno": 417,
+                "colno": 9,
+                "function": "doNTCallback0",
+                "in_app": false
+              },
+              {
+                "filename": "index.js",
+                "abs_path": "index.js",
+                "lineno": 109,
+                "colno": 16,
+                "in_app": true
+              },
+              {
+                "filename": "index.js",
+                "abs_path": "index.js",
+                "lineno": 177,
+                "colno": 19,
+                "in_app": true
+              },
+              {
+                "filename": "lib/query.js",
+                "abs_path": "lib/query.js",
+                "lineno": 2138,
+                "colno": 28,
+                "function": "Query.<anonymous>",
+                "in_app": true
+              },
+              {
+                "filename": "/Volumes/SourceDev2/yp/haw-backend/src/handlers/teamChallenge_handlers.js",
+                "abs_path": "/Volumes/SourceDev2/yp/haw-backend/src/handlers/teamChallenge_handlers.js",
+                "lineno": 65,
+                "colno": 38,
+                "in_app": false
+              },
+              {
+                "filename": "lib/types/array.js",
+                "abs_path": "lib/types/array.js",
+                "lineno": 506,
+                "colno": 25,
+                "function": "Array.MongooseArray.mixin.pull",
+                "in_app": true
+              },
+              {
+                "filename": "lib/types/array.js",
+                "abs_path": "lib/types/array.js",
+                "lineno": 105,
+                "colno": 32,
+                "function": "Array.MongooseArray.mixin._cast",
+                "in_app": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "crash": {
+    "file": "lib/types/array.js",
+    "line": 105,
+    "text": "Model = populated.options.model;",
+    "line_check": "matches"
+  },
+  "expected": {
+    "root_cause": "DRAFT (rewrite as the mechanism): fixed by \"fix; properly handle pulling manually populated arrays (Fix #3579)\". Issue: \"regression in v4.2.6: Cannot read property 'model' of undefined in array.js\".",
+    "culprit_shas": [
+      "47f6806918babea58fc6f8c2d4bb5029040b3ad3",
+      "b64cfcf93c0f69bef1d85bff117a949771f02a7c",
+      "9c842cf944f6aaf0852973d2d343253831121651"
+    ],
+    "accept_no_suspect": false,
+    "regression": null,
+    "fix_sha": "78fa27ff83a9783ba2c2f67b637b3e97adc82f85",
+    "fix_url": "https://github.com/Automattic/mongoose/commit/78fa27ff83a9783ba2c2f67b637b3e97adc82f85",
+    "fix_title": "fix; properly handle pulling manually populated arrays (Fix #3579)",
+    "fix_files": [
+      "lib/document.js",
+      "lib/model.js",
+      "lib/types/array.js"
+    ]
+  }
+}

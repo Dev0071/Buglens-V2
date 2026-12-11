@@ -1,0 +1,122 @@
+{
+  "id": "mochajs-mocha-5170",
+  "status": "candidate",
+  "review_notes": "Latent bug: every SZZ culprit predates the previous release, so 'no suspect' is accepted. SZZ candidates: 02c04c48 \"fix: better tracking of seen objects in error serialization (#5032)\" (1 lines); 8b79c5d2 \"indent test contexts (#2814)\" (1 lines)",
+  "repo": "mochajs/mocha",
+  "issue_url": "https://github.com/mochajs/mocha/issues/5170",
+  "issue_title": "🐛 Bug: `this.parent.titlePath is not a function` during parallel execution with retries",
+  "occurred_at": "2024-07-05T04:08:34Z",
+  "deployed_sha": "177732fee8b73be23bf7e1d4fbb851b13d36f6bf",
+  "deployed_sha_source": "release v10.6.0 (named in the issue)",
+  "previous_deploy_sha": "b2a6358f860dae732cfcbe5ed86693eadb199fac",
+  "event": {
+    "event_id": "harvest-mochajs-mocha-5170",
+    "timestamp": 1720152514,
+    "environment": "production",
+    "level": "error",
+    "platform": "node",
+    "exception": {
+      "values": [
+        {
+          "type": "TypeError",
+          "value": "this.parent.titlePath is not a function",
+          "stacktrace": {
+            "frames": [
+              {
+                "filename": "lib/nodejs/reporters/parallel-buffered.js",
+                "abs_path": "lib/nodejs/reporters/parallel-buffered.js",
+                "lineno": 151,
+                "colno": 5,
+                "function": "ParallelBuffered.done",
+                "in_app": true
+              },
+              {
+                "filename": "lib/nodejs/worker.js",
+                "abs_path": "lib/nodejs/worker.js",
+                "lineno": 127,
+                "colno": 28,
+                "in_app": true
+              },
+              {
+                "filename": "lib/nodejs/serializer.js",
+                "abs_path": "lib/nodejs/serializer.js",
+                "lineno": 366,
+                "colno": 15,
+                "function": "serialize",
+                "in_app": true
+              },
+              {
+                "filename": "lib/nodejs/serializer.js",
+                "abs_path": "lib/nodejs/serializer.js",
+                "lineno": 71,
+                "colno": 17,
+                "function": "SerializableWorkerResult.serialize",
+                "in_app": true
+              },
+              {
+                "filename": "lib/nodejs/serializer.js",
+                "abs_path": "lib/nodejs/serializer.js",
+                "lineno": 72,
+                "colno": 13,
+                "in_app": true
+              },
+              {
+                "filename": "lib/nodejs/serializer.js",
+                "abs_path": "lib/nodejs/serializer.js",
+                "lineno": 256,
+                "colno": 27,
+                "function": "SerializableEvent.serialize",
+                "in_app": true
+              },
+              {
+                "filename": "lib/test.js",
+                "abs_path": "lib/test.js",
+                "lineno": 94,
+                "colno": 23,
+                "function": "Test.serialize",
+                "in_app": true
+              },
+              {
+                "filename": "lib/runnable.js",
+                "abs_path": "lib/runnable.js",
+                "lineno": 206,
+                "colno": 15,
+                "function": "Runnable.fullTitle",
+                "in_app": true
+              },
+              {
+                "filename": "lib/runnable.js",
+                "abs_path": "lib/runnable.js",
+                "lineno": 217,
+                "colno": 22,
+                "function": "Runnable.titlePath",
+                "in_app": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "crash": {
+    "file": "lib/runnable.js",
+    "line": 217,
+    "text": "return this.parent.titlePath().concat([this.title]);",
+    "line_check": "matches"
+  },
+  "expected": {
+    "root_cause": "DRAFT (rewrite as the mechanism): fixed by \"fix: crash with --parallel and --retries both enabled\". Issue: \"🐛 Bug: `this.parent.titlePath is not a function` during parallel execution with retries\".",
+    "culprit_shas": [
+      "02c04c48d751554532ceeeb59786b457847cd4f3",
+      "8b79c5d209249a5362538e35837afa3c2a581b28"
+    ],
+    "accept_no_suspect": true,
+    "regression": false,
+    "fix_sha": "d7013ddb1099cfafe66a1af9640370998290e62c",
+    "fix_url": "https://github.com/mochajs/mocha/pull/5173",
+    "fix_title": "fix: crash with --parallel and --retries both enabled",
+    "fix_files": [
+      "lib/nodejs/serializer.js"
+    ]
+  }
+}

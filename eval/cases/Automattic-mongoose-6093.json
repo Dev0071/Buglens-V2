@@ -1,0 +1,179 @@
+{
+  "id": "Automattic-mongoose-6093",
+  "status": "candidate",
+  "review_notes": "Latent bug: every SZZ culprit predates the previous release, so 'no suspect' is accepted. SZZ candidates: 71d452c0 \"refactor(schema): make id virtual not access doc internals\" (4 lines); 50386359 \"fix(schema): enforce that _id is never null\" (2 lines); 48d64add \"fix(query): handle runSettersOnQuery in built-in _id setter\" (2 lines)",
+  "repo": "Automattic/mongoose",
+  "issue_url": "https://github.com/Automattic/mongoose/issues/6093",
+  "issue_title": "TypeError: Cannot set property '_id' of undefined",
+  "occurred_at": "2018-02-05T13:39:26Z",
+  "deployed_sha": "ae7f9d903cde4901b4c12f4a901006b9ba12735d",
+  "deployed_sha_source": "release 5.0.3 (named in the issue)",
+  "previous_deploy_sha": "c3451124b403d2dd66e41dd14f7707fa2b2a2fd3",
+  "event": {
+    "event_id": "harvest-Automattic-mongoose-6093",
+    "timestamp": 1517837966,
+    "environment": "production",
+    "level": "error",
+    "platform": "node",
+    "exception": {
+      "values": [
+        {
+          "type": "TypeError",
+          "value": "Cannot set property '_id' of undefined",
+          "stacktrace": {
+            "frames": [
+              {
+                "filename": "internal/process/next_tick.js",
+                "abs_path": "internal/process/next_tick.js",
+                "lineno": 218,
+                "colno": 9,
+                "function": "process._tickDomainCallback",
+                "in_app": false
+              },
+              {
+                "filename": "internal/process/next_tick.js",
+                "abs_path": "internal/process/next_tick.js",
+                "lineno": 131,
+                "colno": 7,
+                "function": "_combinedTickCallback",
+                "in_app": false
+              },
+              {
+                "filename": "/var/node_modules/kareem/index.js",
+                "abs_path": "/var/node_modules/kareem/index.js",
+                "lineno": 23,
+                "colno": 7,
+                "in_app": false
+              },
+              {
+                "filename": "/var/node_modules/kareem/index.js",
+                "abs_path": "/var/node_modules/kareem/index.js",
+                "lineno": 276,
+                "colno": 8,
+                "in_app": false
+              },
+              {
+                "filename": "lib/query.js",
+                "abs_path": "lib/query.js",
+                "lineno": 1284,
+                "colno": 8,
+                "function": "model.Query.Query._find",
+                "in_app": true
+              },
+              {
+                "filename": "lib/query.js",
+                "abs_path": "lib/query.js",
+                "lineno": 1269,
+                "colno": 10,
+                "function": "model.Query.Query._castConditions",
+                "in_app": true
+              },
+              {
+                "filename": "lib/query.js",
+                "abs_path": "lib/query.js",
+                "lineno": 3133,
+                "colno": 12,
+                "function": "model.Query.Query.cast",
+                "in_app": true
+              },
+              {
+                "filename": "lib/cast.js",
+                "abs_path": "lib/cast.js",
+                "lineno": 250,
+                "colno": 39,
+                "function": "cast",
+                "in_app": true
+              },
+              {
+                "filename": "lib/schematype.js",
+                "abs_path": "lib/schematype.js",
+                "lineno": 1036,
+                "colno": 17,
+                "function": "ObjectId.SchemaType.castForQueryWrapper",
+                "in_app": true
+              },
+              {
+                "filename": "lib/schema/objectid.js",
+                "abs_path": "lib/schema/objectid.js",
+                "lineno": 196,
+                "colno": 20,
+                "function": "ObjectId.castForQuery",
+                "in_app": true
+              },
+              {
+                "filename": "lib/schematype.js",
+                "abs_path": "lib/schematype.js",
+                "lineno": 1008,
+                "colno": 18,
+                "function": "ObjectId.handleArray",
+                "in_app": true
+              },
+              {
+                "filename": "lib/schema/objectid.js",
+                "abs_path": "lib/schema/objectid.js",
+                "lineno": 198,
+                "colno": 15,
+                "function": "ObjectId.castForQuery",
+                "in_app": true
+              },
+              {
+                "filename": "lib/schematype.js",
+                "abs_path": "lib/schematype.js",
+                "lineno": 1072,
+                "colno": 15,
+                "function": "ObjectId.SchemaType._castForQuery",
+                "in_app": true
+              },
+              {
+                "filename": "lib/schematype.js",
+                "abs_path": "lib/schematype.js",
+                "lineno": 694,
+                "colno": 16,
+                "function": "ObjectId.SchemaType.applySetters",
+                "in_app": true
+              },
+              {
+                "filename": "lib/schematype.js",
+                "abs_path": "lib/schematype.js",
+                "lineno": 670,
+                "colno": 22,
+                "function": "ObjectId.SchemaType._applySetters",
+                "in_app": true
+              },
+              {
+                "filename": "lib/schema/objectid.js",
+                "abs_path": "lib/schema/objectid.js",
+                "lineno": 214,
+                "colno": 18,
+                "function": "model.Query.resetId",
+                "in_app": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "crash": {
+    "file": "lib/schema/objectid.js",
+    "line": 214,
+    "text": "this.$__._id = _v;",
+    "line_check": "matches"
+  },
+  "expected": {
+    "root_cause": "DRAFT (rewrite as the mechanism): fixed by \"fix(schematype): don't run internal `resetId` setter on queries with _id\". Issue: \"TypeError: Cannot set property '_id' of undefined\".",
+    "culprit_shas": [
+      "71d452c05071b2529741556bdeca5dc4f73d22a7",
+      "50386359d8439e46561265f9639e901d3acb285e",
+      "48d64add5137599f75a9552d188376e3cf8e6f91"
+    ],
+    "accept_no_suspect": true,
+    "regression": false,
+    "fix_sha": "f21a529bba3637022839ac934fd5f302b0c8e1b0",
+    "fix_url": "https://github.com/Automattic/mongoose/commit/f21a529bba3637022839ac934fd5f302b0c8e1b0",
+    "fix_title": "fix(schematype): don't run internal `resetId` setter on queries with _id",
+    "fix_files": [
+      "lib/schema/objectid.js"
+    ]
+  }
+}
